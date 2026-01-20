@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'ubah_sandi_page.dart'; // Import halaman selanjutnya
+import 'ubah_sandi_page.dart'; // Pastikan nama file ini sesuai
 
-// Warna Utama (Sesuai tema project kamu)
-const Color mainBlue = Color(0xFF0085FF);
+// --- WARNA UTAMA (PINK) SESUAI TEMA ---
+const Color mainPink = Color(0xFFD81B60); 
 
 class LupaPasswordPage extends StatefulWidget {
   const LupaPasswordPage({super.key});
@@ -21,10 +21,11 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
       appBar: AppBar(
         title: const Text(
           "Lupa Password",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: mainBlue,
+        backgroundColor: mainPink, // Pink
         iconTheme: const IconThemeData(color: Colors.white),
+        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -38,13 +39,13 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
               height: 120,
               width: 120,
               decoration: BoxDecoration(
-                color: Colors.blue[50], // Background bulat muda
+                color: Colors.pink[50], // Background Pink Muda
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.mark_email_read_outlined, // Icon Amplop
+                Icons.mark_email_read_outlined,
                 size: 60,
-                color: mainBlue,
+                color: mainPink, // Icon Pink
               ),
             ),
             const SizedBox(height: 30),
@@ -54,7 +55,7 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
               "Silahkan masukkan email Anda untuk\nmelakukan verifikasi",
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: mainBlue,
+                color: Colors.black87, // Hitam biar lebih kebaca
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -64,16 +65,21 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
             // --- 3. INPUT EMAIL ---
             TextField(
               controller: _emailCtrl,
+              cursorColor: mainPink,
               decoration: InputDecoration(
                 labelText: "Email",
                 labelStyle: const TextStyle(color: Colors.grey),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: mainBlue),
+                  borderSide: const BorderSide(color: mainPink),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Colors.grey),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: mainBlue, width: 2),
+                  borderSide: const BorderSide(color: mainPink, width: 2), // Fokus Pink
                 ),
               ),
             ),
@@ -85,7 +91,7 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
               height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: mainBlue,
+                  backgroundColor: mainPink, // Tombol Pink
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -99,7 +105,7 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
                 },
                 child: const Text(
                   "Verifikasi",
-                  style: TextStyle(color: Colors.white, fontSize: 16),
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -111,15 +117,15 @@ class _LupaPasswordPageState extends State<LupaPasswordPage> {
               height: 50,
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: mainBlue),
+                  side: const BorderSide(color: mainPink), // Garis Pink
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: () => Navigator.pop(context), // Kembali ke Login
+                onPressed: () => Navigator.pop(context),
                 child: const Text(
                   "Cancel",
-                  style: TextStyle(color: mainBlue, fontSize: 16),
+                  style: TextStyle(color: mainPink, fontSize: 16), // Teks Pink
                 ),
               ),
             ),

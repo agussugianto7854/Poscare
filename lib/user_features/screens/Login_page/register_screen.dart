@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+// 1. IMPORT FIREBASE
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/colors.dart'; // Warna Pink kita
-import '../../data/user_data.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -26,6 +28,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   // Variabel buat Dropdown & Password
   String? _selectedGolDarah;
   bool _isPasswordVisible = false;
+  
+  // Variabel Loading
+  bool _isLoading = false;
 
   // List pilihan Golongan Darah
   final List<String> _golDarahOptions = ['A', 'B', 'AB', 'O'];
@@ -34,14 +39,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime(2000), // Default tahun 2000 biar gampang
+      initialDate: DateTime(2000), 
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
       builder: (context, child) {
-        // Biar kalendernya juga Pink
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: AppColors.primaryColor, 
             ),
           ),
@@ -51,9 +55,96 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
     if (picked != null) {
       setState(() {
-        // Format tanggal sederhana: YYYY-MM-DD
         _tanggalLahirController.text = "${picked.year}-${picked.month}-${picked.day}";
       });
+    }
+  }
+
+  // --- FUNGSI REGISTER FIREBASE ---
+  void _handleRegister() async {
+    // A. VALIDASI INPUT
+    if (_kkController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _nikController.text.isEmpty ||
+        _namaController.text.isEmpty ||
+        _passwordController.text.isEmpty ||
+        _teleponController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Mohon lengkapi seluruh data wajib."), // Redaksi Formal
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // B. Mulai Loading
+    setState(() => _isLoading = true);
+
+    try {
+      // C. BIKIN AKUN DI AUTH
+      UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text.trim(),
+      );
+
+      String uid = userCredential.user!.uid;
+
+      // D. SIMPAN DATA KE FIRESTORE
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'uid': uid,
+        'role': 'User', 
+        'createdAt': DateTime.now().toIso8601String(),
+        
+        // Data Form
+        'no_kk': _kkController.text.trim(),
+        'email': _emailController.text.trim(),
+        'nik': _nikController.text.trim(),
+        'nama': _namaController.text.trim(),
+        'tempat_lahir': _tempatLahirController.text.trim(),
+        'tanggal_lahir': _tanggalLahirController.text.trim(),
+        'gol_darah': _selectedGolDarah ?? "-",
+        'nik_ayah': _nikAyahController.text.trim(),
+        'nama_ayah': _namaAyahController.text.trim(),
+        'alamat': _alamatController.text.trim(),
+        'noHp': _teleponController.text.trim(),
+      });
+
+      // E. SUKSES (Redaksi Formal)
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Registrasi akun berhasil. Silakan login."), // <--- INI YG DIUBAH
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+        Navigator.pop(context); // Balik ke halaman Login
+      }
+
+    } on FirebaseAuthException catch (e) {
+      // Handle Error (Redaksi Formal)
+      String message = "Terjadi kesalahan pada sistem.";
+      if (e.code == 'weak-password') {
+        message = "Password terlalu lemah (minimal 6 karakter).";
+      } else if (e.code == 'email-already-in-use') {
+        message = "Email sudah terdaftar. Gunakan email lain.";
+      } else if (e.code == 'invalid-email') {
+        message = "Format email tidak valid.";
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.red),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Gagal memproses data: $e"), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -64,7 +155,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.primaryColor), // Panah back warna pink
+        iconTheme: const IconThemeData(color: AppColors.primaryColor), 
         title: const Text(
           "Registrasi",
           style: TextStyle(
@@ -78,7 +169,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Nomor KK (Maks 16 digit)
+            // 1. Nomor KK
             _buildLabel("Nomor Kartu Keluarga"),
             _buildTextField(
               controller: _kkController, 
@@ -91,7 +182,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             _buildLabel("Email"),
             _buildTextField(controller: _emailController, hint: "", keyboardType: TextInputType.emailAddress),
 
-            // 3. NIK (Maks 16 digit)
+            // 3. NIK
             _buildLabel("NIK"),
             _buildTextField(
               controller: _nikController, 
@@ -104,7 +195,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             _buildLabel("Nama"),
             _buildTextField(controller: _namaController, hint: ""),
 
-            // 5. Tempat & Tanggal Lahir (Sebaaris)
+            // 5. Tempat & Tanggal Lahir
             Row(
               children: [
                 Expanded(
@@ -124,7 +215,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _buildLabel("Tanggal Lahir"),
                       TextField(
                         controller: _tanggalLahirController,
-                        readOnly: true, // Gak bisa diketik manual, harus klik
+                        readOnly: true, 
                         onTap: () => _selectDate(context),
                         decoration: InputDecoration(
                           hintText: "YYYY-MM-DD",
@@ -136,14 +227,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16), // Spasi bawah manual karena gak pake _buildTextField
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
               ],
             ),
 
-            // 6. Golongan Darah (Dropdown)
+            // 6. Golongan Darah
             _buildLabel("Golongan Darah"),
             Container(
               margin: const EdgeInsets.only(bottom: 16),
@@ -173,7 +264,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
 
-            // 7. NIK Ayah (Maks 16)
+            // 7. NIK Ayah
             _buildLabel("NIK Ayah"),
             _buildTextField(
               controller: _nikAyahController, 
@@ -226,47 +317,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: () {
-                  // 1. Validasi sederhana (Mastiin gak kosong)
-                  if (_namaController.text.isEmpty || 
-                      _emailController.text.isEmpty || 
-                      _passwordController.text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Mohon lengkapi Nama, Email, dan Password!")),
-                    );
-                    return;
-                  }
-
-                  // 2. SIMPAN DATA ke memori sementara
-                  UserData.nama = _namaController.text;
-                  UserData.email = _emailController.text;
-                  UserData.password = _passwordController.text;
-
-                  // 3. Kasih notif sukses
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Registrasi Berhasil! Silakan Login."),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-
-                  // 4. Balik ke Login
-                  Navigator.pop(context); 
-                },
+                onPressed: _isLoading ? null : _handleRegister, 
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
-                  "REGISTER",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+                child: _isLoading 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text(
+                      "REGISTER",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
               ),
             ),
             const SizedBox(height: 30),
@@ -276,15 +343,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // --- Widget Bantuan Biar Kodingan Gak Kepanjangan ---
-  
+  // --- Widget Bantuan ---
   Widget _buildLabel(String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Text(
         label,
         style: const TextStyle(
-          color: AppColors.primaryColor, // Label warna Pink juga biar konsisten
+          color: AppColors.primaryColor, 
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -305,7 +371,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         keyboardType: keyboardType,
         decoration: InputDecoration(
           hintText: hint,
-          counterText: maxLength != null ? null : "", // Sembunyikan counter kalau gak ada limit
+          counterText: maxLength != null ? null : "", 
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),

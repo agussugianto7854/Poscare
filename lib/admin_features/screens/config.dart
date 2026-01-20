@@ -1,34 +1,46 @@
 import 'package:flutter/material.dart';
 
+// --- 1. IMPORT FILE WARNA UTAMA ---
+// Pastikan path ini sesuai dengan struktur folder lu
+import 'package:poscare/admin_features/core/admin_colors.dart';
+
 // ==========================================
-// 1. KONFIGURASI WARNA & VARIABEL GLOBAL
+// 2. KONFIGURASI WARNA (TERINTEGRASI)
 // ==========================================
 
-// --- WARNA TEMA ---
-const Color mainBlue = Color(0xFF0085FF);
-const Color inputCyan = Color(0xFF2DD4BF);
-const Color cardGrey = Color(0xFFD9D9D9);
-const Color logoPink = Color(0xFFFF2E63);
-const Color chartTeal = Color(0xFF009688);
-const Color chartYellow = Color(0xFFFFC107);
+// Sekarang variabel lama ini ngambil nilai dari AdminColors.
+// Jadi kalau AdminColors diubah, ini otomatis berubah. Gak perlu kerja 2x.
+const Color mainBlue = AdminColors.primary;       // Navy (0xFF0C134F)
+const Color cardGrey = AdminColors.background;    // Abu Putih (0xFFF5F7FA)
+
+// Warna variasi tambahan (Tetap didefinisikan disini biar spesifik)
+const Color inputCyan = Color(0xFF205295);        // Royal Blue (Tombol Sekunder)
+const Color logoPink = Color(0xFFFF2E63);         // Pink (Aksen)
+const Color chartTeal = Color(0xFF009688);        // Teal
+const Color chartYellow = Color(0xFFFFC107);      // Kuning
+
+// ==========================================
+// 3. DATA DUMMY (DATABASE SEMENTARA)
+// ==========================================
 
 // --- DATA USER (LOGIN) ---
-List<Map<String, String>> databaseUser = [
+List<Map<String, dynamic>> databaseUser = [
   {
     'username': 'admin',
     'password': '123',
     'role': 'Admin',
     'nama': 'Ari Firmansyah',
+    'jk': 'Laki-laki',
   },
 ];
 
 // --- DATA ANAK (MASTER DATA) ---
 List<Map<String, dynamic>> globalDataAnak = [
   {
-    'nik': '2313132913921839',
+    'nik': '3511000000000001',
     'nama': 'Mevy Kumalasari',
     'tempat_lahir': 'Bondowoso',
-    'tgl_lahir': '2020-05-20',
+    'tgl_lahir': '20-05-2020',
     'anak_ke': '1',
     'gol_darah': 'O',
     'jk': 'Perempuan',
@@ -39,48 +51,48 @@ List<Map<String, dynamic>> globalDataAnak = [
   },
   {
     'nik': '3512040304200001',
-    'nama': 'MUHAMMAD BUSYRO',
+    'nama': 'Muhammad Busyro',
     'tempat_lahir': 'Bondowoso',
-    'tgl_lahir': '2023-11-12',
+    'tgl_lahir': '12-11-2023',
     'anak_ke': '1',
     'gol_darah': 'A',
     'jk': 'Laki-laki',
     'no_kk': '3512040304200099',
-    'ibu': 'JUMIYATUN HASANAH',
+    'ibu': 'Jumiyatun Hasanah',
     'nama_ayah': 'Budi Santoso',
     'alamat': 'Tegalampel, Bondowoso',
   },
   {
     'nik': '3512040606200001',
-    'nama': 'MOHAMMAD ZADID TAQWA',
+    'nama': 'Mohammad Zadid Taqwa',
     'tempat_lahir': 'Bondowoso',
-    'tgl_lahir': '2023-08-01',
+    'tgl_lahir': '01-08-2023',
     'anak_ke': '2',
     'gol_darah': 'AB',
     'jk': 'Laki-laki',
     'no_kk': '3512040606200088',
-    'ibu': 'Rpusmawati',
+    'ibu': 'Rusmawati',
     'nama_ayah': 'Hadi Prayitno',
     'alamat': 'Curahdami, Bondowoso',
   },
   {
     'nik': '3512040912200001',
-    'nama': 'MOCH.DIRGANTARA SYABILAL PUTRA',
+    'nama': 'Moch. Dirgantara Putra',
     'tempat_lahir': 'Bondowoso',
-    'tgl_lahir': '2023-02-20',
+    'tgl_lahir': '20-02-2023',
     'anak_ke': '1',
     'gol_darah': 'O',
     'jk': 'Laki-laki',
     'no_kk': '3512040912200077',
-    'ibu': 'NUR AISYAH',
+    'ibu': 'Nur Aisyah',
     'nama_ayah': 'Slamet Riyadi',
     'alamat': 'Tamansari, Bondowoso',
   },
   {
     'nik': '3512041409200002',
-    'nama': 'KENZI ADHINATA PRATAMA',
+    'nama': 'Kenzi Adhinata Pratama',
     'tempat_lahir': 'Bondowoso',
-    'tgl_lahir': '2024-01-15',
+    'tgl_lahir': '15-01-2024',
     'anak_ke': '2',
     'gol_darah': 'B',
     'jk': 'Laki-laki',
@@ -98,7 +110,7 @@ List<Map<String, dynamic>> globalDataOrangTua = [
     'nik_ibu': '3511001298643251',
     'nama_ibu': 'Amanda Azahra Kirana',
     'tempat_lahir_ibu': 'Bondowoso',
-    'tgl_lahir_ibu': '15/04/1999',
+    'tgl_lahir_ibu': '15-04-1999',
     'gol_darah_ibu': 'AB',
     'nik_ayah': '3511004216657001',
     'nama_ayah': 'Bimantara Dwi Aditya',
@@ -110,7 +122,7 @@ List<Map<String, dynamic>> globalDataOrangTua = [
     'nik_ibu': '3511001298643000',
     'nama_ibu': 'Razia Ulfa',
     'tempat_lahir_ibu': 'Jember',
-    'tgl_lahir_ibu': '20/05/2000',
+    'tgl_lahir_ibu': '20-05-2000',
     'gol_darah_ibu': 'O',
     'nik_ayah': '3511004216657002',
     'nama_ayah': 'Farisy Rafsanjani',
@@ -126,37 +138,36 @@ List<Map<String, dynamic>> globalDataImunisasi = [
   {'nama_vaksin': 'Polio Tetes 1'},
   {'nama_vaksin': 'DPT-HB-Hib 1'},
   {'nama_vaksin': 'Polio Tetes 2'},
+  {'nama_vaksin': 'Campak Rubella'},
 ];
 
 // --- DATA JADWAL POSYANDU ---
-List<Map<String, dynamic>> globalDataJadwalPosyandu = [
+List<Map<String, dynamic>> globalDataJadwal = [
   {'tanggal': '04-06-2024', 'jam_buka': '09:00', 'jam_tutup': '12:00'},
-  {'tanggal': '09-07-2024', 'jam_buka': '09:00', 'jam_tutup': '12:00'},
+  {'tanggal': '09-07-2024', 'jam_buka': '08:00', 'jam_tutup': '11:00'},
+  {'tanggal': '15-08-2024', 'jam_buka': '08:30', 'jam_tutup': '11:30'},
 ];
 
 // --- DATA EDUKASI ---
 List<Map<String, dynamic>> globalDataEdukasi = [
   {
     'judul': 'Ketahui 6 Ciri-ciri Anak Sehat',
-    'isi':
-        'Ciri-ciri anak yang mempunyai pertumbuhan baik adalah aktif bergerak dan ceria.',
+    'isi': 'Ciri-ciri anak yang mempunyai pertumbuhan baik adalah aktif bergerak, ceria, mata berbinar, nafsu makan baik, dan bibir tampak segar.',
     'foto': '',
   },
   {
     'judul': 'Pentingnya Makanan Gizi Seimbang',
-    'isi':
-        'Memastikan si kecil mendapatkan asupan makanan 4 sehat 5 sempurna setiap hari.',
+    'isi': 'Memastikan si kecil mendapatkan asupan makanan 4 sehat 5 sempurna setiap hari sangat penting untuk mencegah stunting.',
     'foto': '',
   },
   {
-    'judul': 'Begini Membentuk Pola Makan Sehat',
-    'isi':
-        'Ada banyak manfaat yang bisa diperoleh jika membiasakan pola makan sehat sejak dini.',
+    'judul': 'Pola Makan Sehat Sejak Dini',
+    'isi': 'Biasakan anak makan sayur dan buah sejak masa MPASI agar terbiasa hingga dewasa.',
     'foto': '',
   },
 ];
 
-// --- DATA POSYANDU (DATA PENIMBANGAN/PENCATATAN) ---
+// --- DATA POSYANDU (PEMERIKSAAN) ---
 List<Map<String, dynamic>> globalDataPosyandu = [
   {
     'nama_anak': 'Mevy Kumalasari',
@@ -179,7 +190,6 @@ List<Map<String, dynamic>> globalDataPosyandu = [
 ];
 
 // --- DATA PENGATURAN AKUN (ADMIN) ---
-// Ini yang baru ditambahkan untuk fitur Pengaturan Akun
 List<Map<String, dynamic>> globalDataAkun = [
   {
     'nama': 'Yanuar Ardhika',
@@ -200,14 +210,8 @@ List<Map<String, dynamic>> globalDataAkun = [
     'jk': 'Perempuan',
   },
   {
-    'nama': 'Herawati Landara Sinaga',
-    'email': 'herawatilandarasinaga04@gmail.com',
-    'password': '123',
-    'jk': 'Perempuan',
-  },
-  {
-    'nama': 'Nike Wulan Avrilia',
-    'email': 'nikewulan9079@gmail.com',
+    'nama': 'Herawati Landara',
+    'email': 'herawati@gmail.com',
     'password': '123',
     'jk': 'Perempuan',
   },

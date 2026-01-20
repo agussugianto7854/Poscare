@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:poscare/admin_features/screens/config.dart';
-import 'form_data_orangtua_page.dart'; // Import form
+
+// --- IMPORT WARNA ADMIN & CONFIG ---
+import 'package:poscare/admin_features/core/admin_colors.dart';
+import '../config.dart'; // Akses globalDataOrangTua
+import 'form_data_orangtua_page.dart'; // Form Orang Tua
 
 class HalamanDataOrangTua extends StatefulWidget {
   const HalamanDataOrangTua({super.key});
@@ -12,41 +15,39 @@ class HalamanDataOrangTua extends StatefulWidget {
 class _HalamanDataOrangTuaState extends State<HalamanDataOrangTua> {
   final TextEditingController _searchCtrl = TextEditingController();
 
-  // Filter Data
+  // --- LOGIC: FILTER SEARCH ---
   List<Map<String, dynamic>> get _filteredData {
     if (_searchCtrl.text.isEmpty) return globalDataOrangTua;
     return globalDataOrangTua
-        .where(
-          (item) => item['nama_ibu']!.toString().toLowerCase().contains(
-            _searchCtrl.text.toLowerCase(),
-          ),
-        )
+        .where((item) => item['nama_ibu']!.toString().toLowerCase().contains(
+              _searchCtrl.text.toLowerCase(),
+            ))
         .toList();
   }
 
-  // --- FUNGSI 1: PINDAH KE FORM EDIT ---
+  // --- LOGIC: NAVIGASI KE FORM ---
   void _navigateToForm({Map<String, dynamic>? dataEdit, int? indexEdit}) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            FormDataOrangTuaPage(dataEdit: dataEdit, indexEdit: indexEdit),
+        builder: (context) => FormDataOrangTuaPage(dataEdit: dataEdit, indexEdit: indexEdit),
       ),
     );
     if (result == true) setState(() {});
   }
 
-  // --- FUNGSI 2: HAPUS DATA ---
+  // --- LOGIC: HAPUS DATA ---
   void _deleteData(int originalIndex) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text("Hapus Data?"),
+        title: const Text("Hapus Data?", style: TextStyle(fontWeight: FontWeight.bold)),
         content: const Text("Yakin ingin menghapus data ini?"),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Batal"),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -56,7 +57,7 @@ class _HalamanDataOrangTuaState extends State<HalamanDataOrangTua> {
               });
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Data berhasil dihapus")),
+                const SnackBar(content: Text("Data berhasil dihapus"), backgroundColor: Colors.red),
               );
             },
             child: const Text("Hapus", style: TextStyle(color: Colors.white)),
@@ -66,61 +67,52 @@ class _HalamanDataOrangTuaState extends State<HalamanDataOrangTua> {
     );
   }
 
-  // --- FUNGSI 3: TAMPILKAN POP-UP DETAIL (SESUAI GAMBAR) ---
+  // --- LOGIC: DETAIL POPUP (MODERN STYLE) ---
   void _showDetail(Map<String, dynamic> data) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          // Judul Pop-up
-          title: const Center(
-            child: Text(
-              "Detail Orang Tua",
-              style: TextStyle(
-                color: mainBlue,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          title: Column(
+            children: [
+              const Icon(Icons.family_restroom, size: 50, color: AdminColors.primary),
+              const SizedBox(height: 10),
+              const Text(
+                "Detail Data Orang Tua",
+                style: TextStyle(color: AdminColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
               ),
-            ),
+            ],
           ),
-          // Isi Pop-up (Tabel)
           content: SingleChildScrollView(
-            child: Table(
-              border: TableBorder.all(
-                color: Colors.grey.shade400,
-              ), // Garis Tabel
-              columnWidths: const {
-                0: FlexColumnWidth(1.2), // Kolom Kiri agak kecil
-                1: FlexColumnWidth(2), // Kolom Kanan lebih lebar
-              },
+            child: Column(
               children: [
-                _buildDetailRow("Nomor KK", data['no_kk']),
-                _buildDetailRow("NIK Ibu", data['nik_ibu']),
-                _buildDetailRow("Nama Ibu", data['nama_ibu']),
-                _buildDetailRow("Tempat Lahir Ibu", data['tempat_lahir_ibu']),
-                _buildDetailRow("Tanggal Lahir Ibu", data['tgl_lahir_ibu']),
-                _buildDetailRow("Golongan Darah Ibu", data['gol_darah_ibu']),
-                _buildDetailRow("NIK Ayah", data['nik_ayah']),
-                _buildDetailRow("Nama Ayah", data['nama_ayah']),
-                _buildDetailRow("Alamat", data['alamat']),
-                _buildDetailRow("Telepon", data['telepon']),
+                _detailRow("Nomor KK", data['no_kk']),
+                const Divider(),
+                _detailRow("Nama Ibu", data['nama_ibu']),
+                _detailRow("NIK Ibu", data['nik_ibu']),
+                _detailRow("TTL Ibu", "${data['tempat_lahir_ibu'] ?? '-'}, ${data['tgl_lahir_ibu'] ?? '-'}"),
+                _detailRow("Gol. Darah", data['gol_darah_ibu']),
+                const Divider(),
+                _detailRow("Nama Ayah", data['nama_ayah']),
+                _detailRow("NIK Ayah", data['nik_ayah']),
+                const Divider(),
+                _detailRow("Alamat", data['alamat']),
+                _detailRow("Telepon", data['telepon']),
               ],
             ),
           ),
-          // Tombol Tutup
           actions: [
-            Center(
+            SizedBox(
+              width: double.infinity,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  "Tutup",
-                  style: TextStyle(color: Colors.white),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AdminColors.primary,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Tutup", style: TextStyle(color: Colors.white)),
               ),
             ),
           ],
@@ -129,231 +121,23 @@ class _HalamanDataOrangTuaState extends State<HalamanDataOrangTua> {
     );
   }
 
-  // Helper untuk membuat Baris Tabel Detail
-  TableRow _buildDetailRow(String label, String? value) {
-    return TableRow(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: mainBlue, // Warna Biru Sesuai Gambar
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Text(
-            value ?? "-",
-            style: const TextStyle(fontSize: 12, color: Colors.black87),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text(
-          "Tabel Data Orang Tua",
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-        backgroundColor: mainBlue,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: Column(
+  Widget _detailRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // HEADER SEARCH
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () => _navigateToForm(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: inputCyan,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text("Tambah Data +"),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 200,
-                  height: 40,
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: (v) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: "Cari Nama Ibu ..",
-                      contentPadding: const EdgeInsets.only(
-                        left: 15,
-                        bottom: 5,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5),
-                        borderSide: BorderSide(color: Colors.grey[300]!),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5),
-                        borderSide: const BorderSide(color: mainBlue),
-                      ),
-                      suffixIcon: Container(
-                        width: 40,
-                        decoration: const BoxDecoration(
-                          color: inputCyan,
-                          borderRadius: BorderRadius.horizontal(
-                            right: Radius.circular(5),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.search,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+          SizedBox(
+            width: 100,
+            child: Text(
+              "$label :",
+              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey[700], fontSize: 12),
             ),
           ),
-
-          // TABEL
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.vertical,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  headingRowColor: MaterialStateProperty.all(Colors.white),
-                  headingTextStyle: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: mainBlue,
-                    fontSize: 13,
-                  ),
-                  dataTextStyle: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.black87,
-                  ),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: mainBlue, width: 2),
-                    ),
-                  ),
-                  columns: const [
-                    DataColumn(label: Text("No")),
-                    DataColumn(label: Text("NO KK")),
-                    DataColumn(label: Text("Nama Ibu")),
-                    DataColumn(label: Text("Nama Ayah")),
-                    DataColumn(label: Text("Telepon")),
-                    DataColumn(label: Text("Action")),
-                  ],
-                  rows: List.generate(_filteredData.length, (index) {
-                    final item = _filteredData[index];
-                    int originalIndex = globalDataOrangTua.indexOf(item);
-
-                    return DataRow(
-                      cells: [
-                        DataCell(
-                          Text(
-                            "${index + 1}",
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['no_kk']!,
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['nama_ibu']!,
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['nama_ayah']!,
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['telepon']!,
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Row(
-                            children: [
-                              // Edit Button
-                              _actionButton(Icons.edit, inputCyan, () {
-                                _navigateToForm(
-                                  dataEdit: item,
-                                  indexEdit: originalIndex,
-                                );
-                              }),
-                              const SizedBox(width: 5),
-                              // Info Button (KLIK INI MUNCUL POPUP)
-                              _actionButton(
-                                Icons.info_outline,
-                                Colors.amber,
-                                () {
-                                  _showDetail(item);
-                                },
-                              ),
-                              const SizedBox(width: 5),
-                              // Delete Button
-                              _actionButton(Icons.delete, Colors.red, () {
-                                _deleteData(originalIndex);
-                              }),
-                            ],
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
-                ),
-              ),
-            ),
-          ),
-
-          // Pagination Placeholder
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 20, right: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                _pageBox(
-                  child: const Icon(
-                    Icons.chevron_left,
-                    size: 16,
-                    color: mainBlue,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                _pageBox(text: "1", isActive: true),
-                const SizedBox(width: 5),
-                _pageBox(
-                  child: const Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: mainBlue,
-                  ),
-                ),
-              ],
+            child: Text(
+              value ?? "-",
+              style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.black87, fontSize: 12),
             ),
           ),
         ],
@@ -361,41 +145,171 @@ class _HalamanDataOrangTuaState extends State<HalamanDataOrangTua> {
     );
   }
 
-  Widget _actionButton(IconData icon, Color color, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Icon(icon, size: 16, color: Colors.white),
+  // ==========================================
+  // UI UTAMA (THEME NAVY PREMIUM)
+  // ==========================================
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AdminColors.background,
+
+      // --- APP BAR ---
+      appBar: AppBar(
+        title: const Text("Data Orang Tua", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        centerTitle: true,
+        backgroundColor: AdminColors.primary,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+
+      body: Column(
+        children: [
+          // 1. HEADER (SEARCH & ADD BUTTON)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AdminColors.primary,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
+              ),
+            ),
+            child: Column(
+              children: [
+                // Search Bar
+                TextField(
+                  controller: _searchCtrl,
+                  onChanged: (v) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: "Cari nama ibu...",
+                    hintStyle: TextStyle(color: Colors.grey[400]),
+                    prefixIcon: const Icon(Icons.search, color: AdminColors.primary),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                  ),
+                ),
+                const SizedBox(height: 15),
+                // Tombol Tambah
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _navigateToForm(),
+                    icon: const Icon(Icons.add_circle_outline, color: AdminColors.primary),
+                    label: const Text(
+                      "TAMBAH DATA ORANG TUA",
+                      style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.primary),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 2. LIST DATA (CARD STYLE)
+          Expanded(
+            child: _filteredData.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.family_restroom, size: 80, color: Colors.grey[300]),
+                        const SizedBox(height: 10),
+                        Text("Belum ada data orang tua", style: TextStyle(color: Colors.grey[500])),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(20),
+                    itemCount: _filteredData.length,
+                    itemBuilder: (context, index) {
+                      final item = _filteredData[index];
+                      int originalIndex = globalDataOrangTua.indexOf(item);
+
+                      return _buildOrangTuaCard(item, originalIndex);
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _pageBox({String? text, Widget? child, bool isActive = false}) {
+  // --- WIDGET CARD ---
+  Widget _buildOrangTuaCard(Map<String, dynamic> item, int index) {
     return Container(
-      width: 30,
-      height: 30,
-      alignment: Alignment.center,
+      margin: const EdgeInsets.only(bottom: 15),
       decoration: BoxDecoration(
-        color: isActive ? mainBlue : Colors.white,
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(4),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: text != null
-          ? Text(
-              text,
-              style: TextStyle(
-                color: isActive ? Colors.white : mainBlue,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-              ),
-            )
-          : child,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        
+        // Ikon Avatar
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AdminColors.menuOrtu.withOpacity(0.1), // Hijau Transparan
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(Icons.family_restroom, color: AdminColors.menuOrtu, size: 24),
+        ),
+
+        // Nama & KK
+        title: Text(
+          item['nama_ibu'] ?? "Tanpa Nama",
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AdminColors.textDark),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Text("Ayah: ${item['nama_ayah'] ?? '-'}", style: const TextStyle(fontSize: 12)),
+            Text("KK: ${item['no_kk'] ?? '-'}", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          ],
+        ),
+
+        // Tombol Aksi
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+             // Detail
+            InkWell(
+              onTap: () => _showDetail(item),
+              child: const Icon(Icons.info_outline, color: Colors.amber, size: 22),
+            ),
+            const SizedBox(width: 10),
+            // Edit
+            InkWell(
+              onTap: () => _navigateToForm(dataEdit: item, indexEdit: index),
+              child: const Icon(Icons.edit_note, color: Colors.blue, size: 24),
+            ),
+            const SizedBox(width: 10),
+            // Hapus
+            InkWell(
+              onTap: () => _deleteData(index),
+              child: const Icon(Icons.delete_outline, color: Colors.red, size: 22),
+            ),
+          ],
+        ),
+      ),
     );
   }
-}
+} 

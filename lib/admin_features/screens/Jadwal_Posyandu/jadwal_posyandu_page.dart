@@ -1,7 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:poscare/admin_features/screens/config.dart'; // Pastikan path ini benar
-import 'form_jadwal_posyandu_page.dart'; // Pastikan path ini benar
+
+// --- IMPORT WARNA ADMIN & CONFIG ---
+import 'package:poscare/admin_features/core/admin_colors.dart';
+import 'package:poscare/admin_features/screens/config.dart'; // Akses globalDataJadwal
+import 'form_jadwal_posyandu_page.dart';
 
 class HalamanJadwalPosyandu extends StatefulWidget {
   const HalamanJadwalPosyandu({super.key});
@@ -11,232 +13,208 @@ class HalamanJadwalPosyandu extends StatefulWidget {
 }
 
 class _HalamanJadwalPosyanduState extends State<HalamanJadwalPosyandu> {
-  // 1. Referensi ke Collection Firebase
-  final CollectionReference _jadwalRef = FirebaseFirestore.instance.collection(
-    'jadwal_posyandu',
-  );
-
-  // Navigasi ke Form (Tambah / Edit)
-  void _navigateToForm({Map<String, dynamic>? dataEdit, String? docId}) async {
-    await Navigator.push(
+  
+  // --- LOGIC: NAVIGASI KE FORM ---
+  void _navigateToForm({Map<String, dynamic>? dataEdit, int? indexEdit}) async {
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        // Note: Kamu mungkin perlu sesuaikan 'FormJadwalPosyanduPage'
-        // agar menerima docId bukan index integer biasa.
         builder: (context) => FormJadwalPosyanduPage(
           dataEdit: dataEdit,
-          // Kita kirim docId (ID unik firebase) sebagai ganti index
-          // Pastikan di FormJadwalPosyanduPage kamu ubah parameternya jadi String? docId
-          indexEdit: docId != null
-              ? 0
-              : null, // (Trik sementara kalau form kamu masih maksa minta int)
-          // Saran: Sebaiknya ubah FormJadwalPosyanduPage biar nerima parameter: String? documentId
+          indexEdit: indexEdit, // Pake index array biasa
         ),
       ),
     );
-    // Tidak perlu setState di sini karena StreamBuilder otomatis update UI
+    
+    // Refresh halaman kalau ada data baru
+    if (result == true) {
+      setState(() {});
+    }
   }
 
-  // 2. Fungsi Delete Data dari Firebase
-  void _deleteData(String docId) {
+  // --- LOGIC: HAPUS DATA (LOKAL) ---
+  void _deleteData(int index) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Hapus Jadwal"),
-        content: const Text("Yakin mau hapus jadwal ini?"),
+        title: const Text("Hapus Jadwal?", style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text("Yakin ingin menghapus jadwal ini?"),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Batal"),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
           ),
-          TextButton(
-            onPressed: () async {
-              // Eksekusi Hapus di Firebase
-              await _jadwalRef.doc(docId).delete();
-              if (mounted) Navigator.pop(context); // Tutup dialog
-
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              setState(() {
+                globalDataJadwal.removeAt(index); // Hapus dari List Dummy
+              });
+              Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Data berhasil dihapus")),
+                const SnackBar(content: Text("Jadwal berhasil dihapus"), backgroundColor: Colors.red),
               );
             },
-            child: const Text("Hapus", style: TextStyle(color: Colors.red)),
+            child: const Text("Hapus", style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
   }
 
+  // ==========================================
+  // UI UTAMA (THEME NAVY PREMIUM)
+  // ==========================================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AdminColors.background,
+
+      // --- APP BAR ---
       appBar: AppBar(
-        title: const Text(
-          "Tabel Jadwal Posyandu",
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-        backgroundColor: mainBlue,
+        title: const Text("Jadwal Posyandu", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        centerTitle: true,
+        backgroundColor: AdminColors.primary,
+        elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Tombol Tambah
-            ElevatedButton.icon(
-              onPressed: () => _navigateToForm(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: inputCyan,
-                foregroundColor: Colors.white,
+
+      body: Column(
+        children: [
+          // 1. HEADER (TOMBOL TAMBAH)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AdminColors.primary,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
               ),
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text("Tambah Jadwal +"),
             ),
-            const SizedBox(height: 20),
-
-            // Tabel dengan StreamBuilder
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                // Mengambil data secara realtime
-                stream: _jadwalRef
-                    .orderBy('tanggal', descending: true)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  // Cek Loading
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  // Cek Error
-                  if (snapshot.hasError) {
-                    return Center(child: Text("Error: ${snapshot.error}"));
-                  }
-
-                  // Ambil Data
-                  final data = snapshot.data?.docs ?? [];
-
-                  if (data.isEmpty) {
-                    return const Center(child: Text("Belum ada jadwal."));
-                  }
-
-                  return SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SingleChildScrollView(
-                      // Tambahan scroll vertical biar aman
-                      scrollDirection: Axis.vertical,
-                      child: DataTable(
-                        headingRowColor: MaterialStateProperty.all(
-                          Colors.white,
-                        ),
-                        headingTextStyle: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: mainBlue,
-                        ),
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: mainBlue, width: 2),
-                          ),
-                        ),
-                        columns: const [
-                          DataColumn(label: Text("No")),
-                          DataColumn(label: Text("Jadwal Posyandu")),
-                          DataColumn(label: Text("Jam Buka")),
-                          DataColumn(label: Text("Jam Tutup")),
-                          DataColumn(label: Text("Action")),
-                        ],
-                        // Generate baris tabel dari data Firebase
-                        rows: List.generate(data.length, (index) {
-                          // Ambil data dokumen per baris
-                          final doc = data[index];
-                          final item = doc.data() as Map<String, dynamic>;
-                          final docId =
-                              doc.id; // ID Unik dokumen buat edit/delete
-
-                          return DataRow(
-                            cells: [
-                              DataCell(
-                                Text(
-                                  "${index + 1}",
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              DataCell(
-                                Text(
-                                  item['tanggal'] ?? '-',
-                                  style: const TextStyle(color: mainBlue),
-                                ),
-                              ),
-                              DataCell(
-                                Text(
-                                  item['jam_buka'] ?? '-',
-                                  style: const TextStyle(color: mainBlue),
-                                ),
-                              ),
-                              DataCell(
-                                Text(
-                                  item['jam_tutup'] ?? '-',
-                                  style: const TextStyle(color: mainBlue),
-                                ),
-                              ),
-                              DataCell(
-                                Row(
-                                  children: [
-                                    // Tombol Edit
-                                    InkWell(
-                                      onTap: () => _navigateToForm(
-                                        dataEdit: item,
-                                        docId: docId, // Kirim ID dokumen
-                                      ),
-                                      child: Container(
-                                        width: 30,
-                                        height: 30,
-                                        decoration: BoxDecoration(
-                                          color: inputCyan,
-                                          borderRadius: BorderRadius.circular(
-                                            5,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.edit,
-                                          size: 18,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 5),
-                                    // Tombol Hapus
-                                    InkWell(
-                                      onTap: () => _deleteData(docId),
-                                      child: Container(
-                                        width: 30,
-                                        height: 30,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red,
-                                          borderRadius: BorderRadius.circular(
-                                            5,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.delete,
-                                          size: 18,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          );
-                        }),
-                      ),
-                    ),
-                  );
-                },
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _navigateToForm(),
+                icon: const Icon(Icons.add_circle_outline, color: AdminColors.primary),
+                label: const Text(
+                  "BUAT JADWAL BARU",
+                  style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.primary),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                ),
               ),
+            ),
+          ),
+
+          // 2. LIST JADWAL (LIST VIEW BIASA)
+          Expanded(
+            child: globalDataJadwal.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.event_busy, size: 80, color: Colors.grey[300]),
+                        const SizedBox(height: 10),
+                        Text("Belum ada jadwal posyandu", style: TextStyle(color: Colors.grey[500])),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(20),
+                    itemCount: globalDataJadwal.length,
+                    itemBuilder: (context, index) {
+                      final item = globalDataJadwal[index];
+                      // Disini kita pake index sebagai ID sementara
+                      return _buildJadwalCard(item, index);
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- WIDGET CARD JADWAL ---
+  Widget _buildJadwalCard(Map<String, dynamic> item, int index) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Row(
+          children: [
+            // Bagian Kiri (Icon Kalender)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AdminColors.menuJadwal.withOpacity(0.1), // Ungu Transparan
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.event_note, color: AdminColors.menuJadwal, size: 30),
+            ),
+            const SizedBox(width: 15),
+
+            // Bagian Tengah (Info)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item['tanggal'] ?? "-",
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AdminColors.textDark),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      const Icon(Icons.access_time, size: 14, color: Colors.grey),
+                      const SizedBox(width: 5),
+                      Text(
+                        "${item['jam_buka']} - ${item['jam_tutup']}",
+                        style: const TextStyle(fontSize: 13, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Bagian Kanan (Tombol Aksi)
+            Row(
+              children: [
+                // Edit
+                InkWell(
+                  onTap: () => _navigateToForm(dataEdit: item, indexEdit: index),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
+                    child: const Icon(Icons.edit, color: Colors.blue, size: 20),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                // Hapus
+                InkWell(
+                  onTap: () => _deleteData(index),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(8)),
+                    child: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

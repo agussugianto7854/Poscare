@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-// Pastikan path config ini benar sesuai struktur foldermu
+// Pastikan path admin_colors ini benar
+import '../../core/admin_colors.dart'; 
+// Pastikan path config ini benar (untuk globalDataAkun)
 import 'package:poscare/admin_features/screens/config.dart';
-// Pastikan file form ini ada di folder yang sama (Pengaturan_Akun)
+// File form lu tetep dipake
 import 'form_pengaturan_akun_page.dart';
 
 class HalamanPengaturanAkun extends StatefulWidget {
@@ -14,6 +16,7 @@ class HalamanPengaturanAkun extends StatefulWidget {
 class _HalamanPengaturanAkunState extends State<HalamanPengaturanAkun> {
   final TextEditingController _searchCtrl = TextEditingController();
 
+  // Logika Filter Search (Tetap dipakai)
   List<Map<String, dynamic>> get _filteredData {
     if (_searchCtrl.text.isEmpty) return globalDataAkun;
     return globalDataAkun
@@ -25,6 +28,7 @@ class _HalamanPengaturanAkunState extends State<HalamanPengaturanAkun> {
         .toList();
   }
 
+  // Navigasi ke Form (Tetap dipakai)
   void _navigateToForm({Map<String, dynamic>? dataEdit, int? indexEdit}) async {
     final result = await Navigator.push(
       context,
@@ -36,22 +40,26 @@ class _HalamanPengaturanAkunState extends State<HalamanPengaturanAkun> {
     if (result == true) setState(() {});
   }
 
+  // Hapus Data
   void _deleteData(int index) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text("Hapus Admin?"),
-        content: const Text("Yakin ingin menghapus data ini?"),
+        content: const Text("Yakin ingin menghapus data admin ini?"),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Batal"),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
               setState(() => globalDataAkun.removeAt(index));
               Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                 const SnackBar(content: Text("Data berhasil dihapus")),
+              );
             },
             child: const Text("Hapus", style: TextStyle(color: Colors.white)),
           ),
@@ -63,213 +71,171 @@ class _HalamanPengaturanAkunState extends State<HalamanPengaturanAkun> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AdminColors.background, // Background Abu Lembut
       appBar: AppBar(
         title: const Text(
-          "Tabel Pengaturan Data Akun",
+          "Pengaturan Data Admin", // JUDUL BARU
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
-        backgroundColor: mainBlue,
+        backgroundColor: AdminColors.primary, // Navy Premium
         iconTheme: const IconThemeData(color: Colors.white),
+        elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            // Header: Tambah & Search
-            Row(
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () => _navigateToForm(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: inputCyan,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text("Tambah Data Admin +"),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 200,
-                  height: 40,
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: (v) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: "Cari Nama Admin ...",
-                      contentPadding: const EdgeInsets.only(
-                        left: 15,
-                        bottom: 5,
-                      ),
-                      suffixIcon: Container(
-                        decoration: const BoxDecoration(
-                          color: inputCyan,
-                          borderRadius: BorderRadius.horizontal(
-                            right: Radius.circular(5),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.search,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+      
+      // Floating Action Button buat Tambah (Lebih Modern)
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _navigateToForm(),
+        backgroundColor: AdminColors.primary,
+        icon: const Icon(Icons.add, color: Colors.white),
+        label: const Text("Tambah Admin", style: TextStyle(color: Colors.white)),
+      ),
+
+      body: Column(
+        children: [
+          // --- HEADER: SEARCH BAR ---
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AdminColors.primary,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(20),
+                bottomRight: Radius.circular(20),
+              ),
             ),
-            const SizedBox(height: 20),
+            child: TextField(
+              controller: _searchCtrl,
+              onChanged: (v) => setState(() {}),
+              style: const TextStyle(color: Colors.white),
+              cursorColor: Colors.white,
+              decoration: InputDecoration(
+                hintText: "Cari Nama Admin...",
+                hintStyle: const TextStyle(color: Colors.white54),
+                filled: true,
+                fillColor: Colors.white.withOpacity(0.1),
+                prefixIcon: const Icon(Icons.search, color: Colors.white),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
 
-            // Tabel
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  // --- PERBAIKAN: Ganti MaterialStateProperty jadi WidgetStateProperty ---
-                  headingRowColor: WidgetStateProperty.all(Colors.white),
-                  headingTextStyle: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: mainBlue,
-                  ),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: mainBlue, width: 2),
-                    ),
-                  ),
-                  columns: const [
-                    DataColumn(label: Text("No")),
-                    DataColumn(label: Text("Nama Lengkap")),
-                    DataColumn(label: Text("Email")),
-                    DataColumn(label: Text("Jenis Kelamin")),
-                    DataColumn(label: Text("Action")),
-                  ],
-                  rows: List.generate(_filteredData.length, (index) {
-                    final item = _filteredData[index];
-                    int originalIndex = globalDataAkun.indexOf(item);
+          // --- LIST DATA (CARD STYLE) ---
+          Expanded(
+            child: _filteredData.isEmpty
+                ? const Center(
+                    child: Text("Data tidak ditemukan.", style: TextStyle(color: Colors.grey)),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _filteredData.length,
+                    itemBuilder: (context, index) {
+                      final item = _filteredData[index];
+                      // Cari index asli biar gak salah hapus kalau lagi di-search
+                      int originalIndex = globalDataAkun.indexOf(item);
+                      bool isLaki = item['jk'] == 'Laki-laki';
 
-                    return DataRow(
-                      cells: [
-                        DataCell(
-                          Text(
-                            "${index + 1}",
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['nama'],
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['email'],
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            item['jk'],
-                            style: const TextStyle(color: mainBlue),
-                          ),
-                        ),
-                        DataCell(
-                          Row(
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                        color: Colors.white,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Row(
                             children: [
-                              _actionButton(
-                                Icons.edit,
-                                inputCyan,
-                                () => _navigateToForm(
-                                  dataEdit: item,
-                                  indexEdit: originalIndex,
+                              // 1. FOTO PROFIL (AVATAR)
+                              CircleAvatar(
+                                radius: 28,
+                                backgroundColor: isLaki ? Colors.blue.shade50 : Colors.pink.shade50,
+                                child: Icon(
+                                  isLaki ? Icons.face : Icons.face_3,
+                                  color: isLaki ? Colors.blue : Colors.pink,
+                                  size: 30,
                                 ),
                               ),
-                              const SizedBox(width: 5),
-                              _actionButton(
-                                Icons.delete,
-                                Colors.red,
-                                () => _deleteData(originalIndex),
+                              const SizedBox(width: 15),
+
+                              // 2. INFO TEXT
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item['nama'] ?? '-',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                        color: AdminColors.textDark,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      item['email'] ?? '-',
+                                      style: const TextStyle(fontSize: 12, color: AdminColors.textGrey),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    // Badge Gender
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: isLaki ? Colors.blue.withOpacity(0.1) : Colors.pink.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        item['jk'] ?? '-',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: isLaki ? Colors.blue : Colors.pink,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // 3. ACTION BUTTONS (Edit & Delete)
+                              Column(
+                                children: [
+                                  // Edit Button
+                                  InkWell(
+                                    onTap: () => _navigateToForm(dataEdit: item, indexEdit: originalIndex),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Icons.edit_rounded, size: 20, color: Colors.orange),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  // Delete Button
+                                  InkWell(
+                                    onTap: () => _deleteData(originalIndex),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.red),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    );
-                  }),
-                ),
-              ),
-            ),
-
-            // Pagination (Visual)
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                _pageBox(
-                  child: const Icon(
-                    Icons.chevron_left,
-                    size: 16,
-                    color: mainBlue,
+                      );
+                    },
                   ),
-                ),
-                const SizedBox(width: 5),
-                _pageBox(text: "1", isActive: true),
-                const SizedBox(width: 5),
-                _pageBox(text: "2"),
-                const SizedBox(width: 5),
-                _pageBox(
-                  child: const Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: mainBlue,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-
-  Widget _actionButton(IconData icon, Color color, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Icon(icon, size: 18, color: Colors.white),
-      ),
-    );
-  }
-
-  Widget _pageBox({String? text, Widget? child, bool isActive = false}) {
-    return Container(
-      width: 30,
-      height: 30,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isActive ? mainBlue : Colors.white,
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: text != null
-          ? Text(
-              text,
-              style: TextStyle(
-                color: isActive ? Colors.white : mainBlue,
-                fontWeight: FontWeight.bold,
-              ),
-            )
-          : child,
     );
   }
 }

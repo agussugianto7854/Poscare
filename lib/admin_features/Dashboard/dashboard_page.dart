@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
 
-// --- IMPORT ---
-// Pastikan ini mengarah ke file Login kamu.
-// Jika file login kamu ada di folder 'screens/Halaman_Login/login_page.dart', sesuaikan path-nya.
-// Di sini saya asumsikan file-nya masih di path lama atau kamu sudah update isinya.
+// --- IMPORT WARNA ---
+import 'package:poscare/admin_features/core/admin_colors.dart';
 
+// --- IMPORT FILE LAIN ---
 import 'package:poscare/admin_features/screens/Jadwal_Posyandu/jadwal_posyandu_page.dart';
 import 'package:poscare/admin_features/screens/config.dart';
 import 'package:poscare/admin_features/screens/Data_Anak/data_anak_page.dart';
@@ -21,160 +20,191 @@ class DashboardAdminPage extends StatelessWidget {
   final String namaUser;
   const DashboardAdminPage({super.key, required this.namaUser});
 
-  @override
-  Widget build(BuildContext context) {
-    // --- 1. HITUNG DATA SECARA OTOMATIS (LOGIC) ---
-
-    int totalAnak = globalDataAnak.length;
-    int anakLaki = globalDataAnak
-        .where((item) => item['jk'] == 'Laki-laki')
-        .length;
-    int anakPerempuan = globalDataAnak
-        .where((item) => item['jk'] == 'Perempuan')
-        .length;
-
-    double persentaseLaki = totalAnak == 0 ? 0 : anakLaki / totalAnak;
-    int totalOrangTua = globalDataOrangTua.length;
-    double persentaseOrangTua = 1.0;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFE0E0E0),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-        actions: [
-          IconButton(
-            // --- PERBAIKAN DI SINI ---
-            // Mengganti LoginUser() menjadi LoginScreen()
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (c) => LoginScreen()),
-            ),
-            icon: const Icon(Icons.logout),
-          ),
-        ],
-      ),
-      drawer: const Drawer(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
+  // --- FUNGSI LOGOUT (CUSTOM DIALOG NAVY PREMIUM) ---
+  void _confirmLogout(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        contentPadding: const EdgeInsets.all(20),
+        title: Column(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Selamat Datang, $namaUser",
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+            // Ikon Logout Gede (Navy Style)
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: AdminColors.primary.withOpacity(0.1), // Navy Transparan
+                shape: BoxShape.circle,
               ),
-            ),
-            const SizedBox(height: 20),
-
-            // --- 2. DIAGRAM DINAMIS ---
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _chartSection(
-                  "Diagram Gender Anak",
-                  persentaseLaki,
-                  chartTeal,
-                  chartYellow,
-                ),
-                _chartSection(
-                  "Diagram Data Orang Tua",
-                  persentaseOrangTua,
-                  mainBlue,
-                  Colors.grey,
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // --- 3. KARTU STATISTIK ---
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              crossAxisSpacing: 15,
-              mainAxisSpacing: 15,
-              childAspectRatio: 1.1,
-              children: [
-                _statCard(
-                  totalAnak.toString(),
-                  "Total Data Anak",
-                  Icons.person_outline,
-                ),
-                _statCard(anakLaki.toString(), "Anak Laki-laki", Icons.male),
-                _statCard(
-                  anakPerempuan.toString(),
-                  "Anak Perempuan",
-                  Icons.female,
-                ),
-                _statCard(
-                  totalOrangTua.toString(),
-                  "Total Orang Tua",
-                  Icons.people_outline,
-                ),
-              ],
-            ),
-            const SizedBox(height: 25),
-
-            // --- MENU PINTASAN ---
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Menu Pintasan",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
-                ),
-              ),
+              child: const Icon(Icons.logout_rounded, color: AdminColors.primary, size: 40),
             ),
             const SizedBox(height: 15),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 3,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              children: [
-                _menuBtn(context, "Data Anak", const HalamanDataAnak()),
-                _menuBtn(
-                  context,
-                  "Data Orang\nTua",
-                  const HalamanDataOrangTua(),
+            const Text(
+              "Konfirmasi Keluar",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AdminColors.textDark),
+            ),
+          ],
+        ),
+        content: const Text(
+          "Yakin ingin keluar dari akun admin?",
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.grey),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          Row(
+            children: [
+              // Tombol Batal (Outlined)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: Colors.grey.shade300),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: const Text("Batal", style: TextStyle(color: Colors.black54)),
                 ),
-                _menuBtn(
-                  context,
-                  "Data\nImunisasi",
-                  const HalamanDataImunisasi(),
+              ),
+              const SizedBox(width: 10),
+              // Tombol Keluar (Merah Solid - Tetap merah untuk danger action)
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (c) => const LoginScreen()),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    elevation: 0,
+                  ),
+                  child: const Text("Keluar", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
-                _menuBtn(
-                  context,
-                  "Jadwal\nImunisasi",
-                  const HalamanJadwalPosyandu(),
-                ),
-                _menuBtn(context, "Edukasi", const HalamanEdukasi()),
-                _menuBtn(
-                  context,
-                  "Data\nPosyandu",
-                  const HalamanDataPosyandu(),
-                ),
-                _menuBtn(
-                  context,
-                  "Cetak\nLaporan",
-                  const HalamanCetakLaporan(),
-                ),
-                _menuBtn(
-                  context,
-                  "Pengaturan\nAkun",
-                  const HalamanPengaturanAkun(),
-                ),
-              ],
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // --- LOGIKA HITUNG DATA ---
+    int totalAnak = globalDataAnak.length;
+    int anakLaki = globalDataAnak.where((item) => item['jk'] == 'Laki-laki').length;
+    int anakPerempuan = globalDataAnak.where((item) => item['jk'] == 'Perempuan').length;
+    
+    double persentaseLaki = totalAnak == 0 ? 0 : anakLaki / totalAnak;
+    int totalOrangTua = globalDataOrangTua.length;
+    double persentaseOrangTua = 1.0; 
+  
+    return Scaffold(
+      backgroundColor: AdminColors.background,
+
+      // --- APP BAR ---
+      appBar: AppBar(
+        backgroundColor: AdminColors.primary,
+        elevation: 0,
+        title: const Text(
+          "Poscare Admin", 
+          style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.white)
+        ),
+      ),
+
+      // --- BODY UTAMA ---
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // 1. HEADER ADMIN
+            _buildHeader(),
+
+            const SizedBox(height: 20),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  
+                  // --- 2. DIAGRAM LINGKARAN ---
+                  const Text("Ringkasan Data", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 15),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AdminColors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 5))],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _chartSection("Gender Anak", persentaseLaki, AdminColors.chartLaki, AdminColors.chartPerempuan), 
+                        _chartSection("Data Orang Tua", persentaseOrangTua, AdminColors.primary, Colors.grey),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  // --- 3. KARTU STATISTIK ---
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 15,
+                    mainAxisSpacing: 15,
+                    childAspectRatio: 1.3,
+                    children: [
+                      _buildStatCard("Total Anak", totalAnak.toString(), Icons.child_care, Colors.blue),
+                      _buildStatCard("Laki-laki", anakLaki.toString(), Icons.male, AdminColors.chartLaki),
+                      _buildStatCard("Perempuan", anakPerempuan.toString(), Icons.female, AdminColors.chartPerempuan),
+                      _buildStatCard("Orang Tua", totalOrangTua.toString(), Icons.people_alt, Colors.orange),
+                    ],
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  // --- 4. MENU PINTASAN ---
+                  const Text("Menu Pintasan", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 15),
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 15,
+                    mainAxisSpacing: 15,
+                    children: [
+                       _buildMenuBtn(context, "Data Anak", Icons.face, AdminColors.menuAnak, const HalamanDataAnak()),
+                       _buildMenuBtn(context, "Data Ortu", Icons.family_restroom, AdminColors.menuOrtu, const HalamanDataOrangTua()),
+                       _buildMenuBtn(context, "Imunisasi", Icons.vaccines, AdminColors.menuImunisasi, const HalamanDataImunisasi()),
+                       _buildMenuBtn(context, "Jadwal", Icons.calendar_month, AdminColors.menuJadwal, const HalamanJadwalPosyandu()),
+                       _buildMenuBtn(context, "Edukasi", Icons.menu_book, AdminColors.menuEdukasi, const HalamanEdukasi()),
+                       _buildMenuBtn(context, "Posyandu", Icons.local_hospital, AdminColors.menuPosyandu, const HalamanDataPosyandu()),
+                       _buildMenuBtn(context, "Laporan", Icons.print, AdminColors.menuLaporan, const HalamanCetakLaporan()),
+                       _buildMenuBtn(context, "Pengaturan", Icons.settings, AdminColors.menuPengaturan, const HalamanPengaturanAkun()),
+                       
+                       // TOMBOL KELUAR
+                       _buildMenuBtn(
+                         context, 
+                         "Keluar", 
+                         Icons.logout, 
+                         Colors.red, 
+                         null, 
+                         isLogout: true 
+                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
             ),
           ],
         ),
@@ -183,112 +213,116 @@ class DashboardAdminPage extends StatelessWidget {
   }
 
   // --- WIDGET HELPER ---
+
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+      decoration: BoxDecoration(
+        color: AdminColors.primary,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
+        boxShadow: [BoxShadow(color: AdminColors.primary.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 5))]
+      ),
+      child: Row(
+        children: [
+          const CircleAvatar(
+            radius: 30,
+            backgroundColor: Colors.white24,
+            child: Icon(Icons.admin_panel_settings, size: 35, color: AdminColors.white),
+          ),
+          const SizedBox(width: 15),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text("Selamat Datang,", style: TextStyle(color: Colors.white70, fontSize: 14)),
+              Text(namaUser, style: const TextStyle(color: AdminColors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCard(String title, String count, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: AdminColors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 5))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Icon(icon, color: color, size: 30),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(count, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AdminColors.textDark)),
+              Text(title, style: const TextStyle(fontSize: 12, color: AdminColors.textGrey)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Widget Tombol Menu
+  Widget _buildMenuBtn(BuildContext context, String label, IconData icon, Color color, Widget? page, {bool isLogout = false}) {
+    return InkWell(
+      onTap: () {
+        if (isLogout) {
+          _confirmLogout(context); // Panggil Dialog Baru
+        } else if (page != null) {
+          Navigator.push(context, MaterialPageRoute(builder: (c) => page));
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: AdminColors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 2))],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(height: 8),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AdminColors.textDark)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _chartSection(String title, double percent, Color c1, Color c2) {
     return Column(
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
         SizedBox(
           height: 80,
           width: 80,
           child: CustomPaint(
-            painter: PieChartPainter(
-              percentage: percent,
-              color1: c1,
-              color2: c2,
-            ),
+            painter: PieChartPainter(percentage: percent, color1: c1, color2: c2),
           ),
         ),
         const SizedBox(height: 10),
+        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 5),
         if (title.contains("Gender")) ...[
-          _legendItem(c1, "Laki-laki"),
-          const SizedBox(height: 2),
-          _legendItem(c2, "Perempuan"),
+           Row(children: [Icon(Icons.circle, size: 8, color: c1), const SizedBox(width:4), const Text("Laki", style: TextStyle(fontSize:10))]),
+           Row(children: [Icon(Icons.circle, size: 8, color: c2), const SizedBox(width:4), const Text("Pr", style: TextStyle(fontSize:10))]),
         ] else ...[
-          _legendItem(c1, "Total Data"),
-        ],
+           Row(children: [Icon(Icons.circle, size: 8, color: c1), const SizedBox(width:4), const Text("Total", style: TextStyle(fontSize:10))]),
+        ]
       ],
-    );
-  }
-
-  Widget _legendItem(Color color, String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
-        ),
-      ],
-    );
-  }
-
-  Widget _statCard(String num, String label, IconData icon) {
-    return Container(
-      decoration: BoxDecoration(
-        color: mainBlue,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 5, offset: Offset(2, 2)),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: Colors.black, size: 35),
-          const SizedBox(height: 5),
-          Text(
-            num,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _menuBtn(BuildContext context, String label, Widget page) {
-    return InkWell(
-      onTap: () =>
-          Navigator.push(context, MaterialPageRoute(builder: (c) => page)),
-      child: Container(
-        decoration: BoxDecoration(
-          color: mainBlue,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.all(5),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 11,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -319,9 +353,9 @@ class PieChartPainter extends CustomPainter {
       true,
       paint,
     );
-    paint.color = Colors.black;
+    paint.color = Colors.white;
     paint.style = PaintingStyle.stroke;
-    paint.strokeWidth = 1.0;
+    paint.strokeWidth = 2.0;
     canvas.drawCircle(center, radius, paint);
   }
 

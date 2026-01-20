@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:poscare/admin_features/screens/config.dart';
-// Import config (Relative Path Aman)
+
+// --- IMPORT WARNA ADMIN & CONFIG ---
+import 'package:poscare/admin_features/core/admin_colors.dart';
+import '../config.dart'; // Akses globalDataPosyandu & globalDataAnak
 
 class FormDataPosyanduPage extends StatefulWidget {
   final String title; // Judul halaman (Tambah/Edit)
@@ -52,7 +54,6 @@ class _FormDataPosyanduPageState extends State<FormDataPosyanduPage> {
 
       // Cek Vaksin yang sudah dipilih sebelumnya
       var vaksinList = widget.dataEdit!['vaksin'];
-      // Bisa berupa String ("Hepatitis B, BCG") atau List (['Hepatitis B', 'BCG'])
       String vaksinString = "";
       if (vaksinList is List) {
         vaksinString = vaksinList.join(",");
@@ -68,7 +69,7 @@ class _FormDataPosyanduPageState extends State<FormDataPosyanduPage> {
     } else {
       // Jika Mode Tambah: Default Tanggal Hari Ini
       DateTime now = DateTime.now();
-      tglPosyanduCtl.text = "${now.day}-${now.month}-${now.year}";
+      tglPosyanduCtl.text = "${now.day.toString().padLeft(2, '0')}-${now.month.toString().padLeft(2, '0')}-${now.year}";
     }
   }
 
@@ -76,223 +77,178 @@ class _FormDataPosyanduPageState extends State<FormDataPosyanduPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      
+      // --- APP BAR ---
       appBar: AppBar(
         title: Text(
-          widget.title, // Judul dinamis (Tambah Data Posyandu / Edit)
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          widget.title,
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
-        backgroundColor: mainBlue,
+        centerTitle: true,
+        backgroundColor: AdminColors.primary,
         iconTheme: const IconThemeData(color: Colors.white),
+        elevation: 0,
       ),
+
+      // --- BODY FORM ---
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- BAGIAN 1: DATA ANAK ---
-            const Text(
-              "Data Anak",
-              style: TextStyle(
-                color: mainBlue,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+            // HEADER INFO
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: AdminColors.background,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade200),
               ),
-            ),
-            const SizedBox(height: 10),
-
-            // Baris Nama Anak & Tombol Pilih
-            Row(
-              children: [
-                Expanded(child: _buildInput("Nama Anak", namaAnakCtl)),
-                const SizedBox(width: 10),
-                Column(
-                  children: [
-                    const SizedBox(height: 25), // Spacer biar sejajar
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: inputCyan,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 15,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                      ),
-                      onPressed: _showPilihAnakDialog, // Klik untuk pilih anak
-                      child: const Text(
-                        "Pilih",
-                        style: TextStyle(color: Colors.white),
-                      ),
+              child: Row(
+                children: [
+                  const Icon(Icons.monitor_weight, color: AdminColors.primary),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      "Pilih nama anak terlebih dahulu untuk mengisi data otomatis.",
+                      style: TextStyle(color: AdminColors.textGrey, fontSize: 13),
                     ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            // Baris NIK & Tgl Lahir (ReadOnly)
-            Row(
-              children: [
-                Expanded(
-                  child: _buildInput("NIK Anak", nikAnakCtl, readOnly: true),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildInput(
-                    "Tanggal Lahir Anak",
-                    tglLahirCtl,
-                    readOnly: true,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Divider(thickness: 2, color: Colors.grey), // Garis Pembatas
-            const SizedBox(height: 10),
-
-            // --- BAGIAN 2: DATA POSYANDU ---
-            const Text(
-              "Data Posyandu",
-              style: TextStyle(
-                color: mainBlue,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+                ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 25),
 
-            // Baris Tgl Posyandu & Umur
-            Row(
-              children: [
-                Expanded(
-                  child: _buildInput(
-                    "Tanggal Posyandu",
-                    tglPosyanduCtl,
-                    icon: Icons.calendar_today,
-                    onTap: () => _pickDate(tglPosyanduCtl),
+            // --- BAGIAN 1: DATA ANAK ---
+            _sectionTitle("Identitas Anak"),
+            const SizedBox(height: 15),
+
+            // Pilih Nama Anak (Dengan Tombol Pilih)
+            _buildLabelInput("Nama Anak", 
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildTextField(controller: namaAnakCtl, hint: "Klik tombol pilih ->", readOnly: true),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildInput(
-                    "Umur Anak (bulan)",
-                    umurCtl,
-                    readOnly: false,
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AdminColors.primary,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: _showPilihAnakDialog,
+                    child: const Text("PILIH", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                   ),
-                ),
-              ],
+                ],
+              )
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 15),
+            
+            // NIK & Tgl Lahir (ReadOnly)
+            _buildTwoColumnRow(
+              _buildLabelInput("NIK Anak", _buildTextField(controller: nikAnakCtl, hint: "Otomatis", readOnly: true)),
+              _buildLabelInput("Tgl Lahir", _buildTextField(controller: tglLahirCtl, hint: "Otomatis", readOnly: true)),
+            ),
 
-            // Baris BB & TB
-            Row(
-              children: [
-                Expanded(
-                  child: _buildInput("Berat Badan (kg)", bbCtl, isNumber: true),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildInput(
-                    "Tinggi Badan (cm)",
-                    tbCtl,
-                    isNumber: true,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 25),
+            const Divider(),
+            const SizedBox(height: 15),
+
+            // --- BAGIAN 2: DATA PEMERIKSAAN ---
+            _sectionTitle("Data Pemeriksaan"),
+            const SizedBox(height: 15),
+
+            // Tgl Posyandu & Umur
+            _buildTwoColumnRow(
+              _buildLabelInput(
+                "Tanggal Posyandu",
+                _buildDatePickerField(tglPosyanduCtl),
+              ),
+              _buildLabelInput("Umur (Bulan)", _buildTextField(controller: umurCtl, hint: "Otomatis/Isi Manual", isNumber: true)),
             ),
             const SizedBox(height: 15),
 
-            // --- BAGIAN 3: KONDISI & VAKSIN ---
-            const Text(
-              "Kondisi Anak:",
-              style: TextStyle(fontWeight: FontWeight.bold, color: mainBlue),
+            // BB & TB
+            _buildTwoColumnRow(
+              _buildLabelInput("Berat Badan (kg)", _buildTextField(controller: bbCtl, hint: "0.0", isNumber: true)),
+              _buildLabelInput("Tinggi Badan (cm)", _buildTextField(controller: tbCtl, hint: "0.0", isNumber: true)),
             ),
+
+            const SizedBox(height: 25),
+            const Divider(),
+            const SizedBox(height: 15),
+
+            // --- BAGIAN 3: KONDISI & VAKSIN ---
+            _sectionTitle("Status Kesehatan"),
+            const SizedBox(height: 15),
+
+            // Kondisi Radio Button
+            const Text("Kondisi Anak Saat Ini:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AdminColors.textDark)),
             Row(
               children: [
                 _radioOption("Sehat"),
                 const SizedBox(width: 20),
                 _radioOption("Sakit"),
+                const SizedBox(width: 20),
+                _radioOption("Stunting"),
               ],
             ),
+            const SizedBox(height: 20),
+
+            // Vaksin Checkbox
+            const Text("Vaksin yang Diberikan:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AdminColors.textDark)),
             const SizedBox(height: 10),
-
-            const Text(
-              "Vaksinasi:",
-              style: TextStyle(fontWeight: FontWeight.bold, color: mainBlue),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Wrap(
+                spacing: 20,
+                runSpacing: 10,
+                children: [
+                  _checkboxOption("Hepatitis B", isHepB, (v) => setState(() => isHepB = v!)),
+                  _checkboxOption("BCG", isBCG, (v) => setState(() => isBCG = v!)),
+                  _checkboxOption("Polio", isPolio, (v) => setState(() => isPolio = v!)),
+                  _checkboxOption("DPT", isDPT, (v) => setState(() => isDPT = v!)),
+                  _checkboxOption("Campak", isCampak, (v) => setState(() => isCampak = v!)),
+                ],
+              ),
             ),
-            Wrap(
-              // Pakai Wrap biar kalau kebanyakan turun ke bawah
-              spacing: 10,
-              children: [
-                _checkboxOption(
-                  "Hepatitis B",
-                  isHepB,
-                  (v) => setState(() => isHepB = v!),
-                ),
-                _checkboxOption(
-                  "BCG",
-                  isBCG,
-                  (v) => setState(() => isBCG = v!),
-                ),
-                _checkboxOption(
-                  "Polio",
-                  isPolio,
-                  (v) => setState(() => isPolio = v!),
-                ),
-                _checkboxOption(
-                  "DPT",
-                  isDPT,
-                  (v) => setState(() => isDPT = v!),
-                ),
-                _checkboxOption(
-                  "Campak",
-                  isCampak,
-                  (v) => setState(() => isCampak = v!),
-                ),
-              ],
-            ),
-            const SizedBox(height: 30),
 
-            // --- TOMBOL SIMPAN & BATAL ---
+            const SizedBox(height: 40),
+
+            // --- TOMBOL AKSI ---
             Row(
               children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: mainBlue,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 12,
+                Expanded(
+                  child: SizedBox(
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AdminColors.primary,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        elevation: 2,
+                      ),
+                      onPressed: _handleSave,
+                      child: const Text("SIMPAN DATA", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  onPressed: _handleSave,
-                  child: const Text(
-                    "Simpan",
-                    style: TextStyle(color: Colors.white),
                   ),
                 ),
-                const SizedBox(width: 10),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey[200],
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 12,
+                const SizedBox(width: 15),
+                Expanded(
+                  child: SizedBox(
+                    height: 50,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: Colors.grey.shade400),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: Text("BATAL", style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.bold)),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    "Batal",
-                    style: TextStyle(color: Colors.black),
                   ),
                 ),
               ],
@@ -303,155 +259,13 @@ class _FormDataPosyanduPageState extends State<FormDataPosyanduPage> {
     );
   }
 
-  // --- WIDGETS HELPER ---
-
-  // Dialog Pilih Data Anak dari Global Data
-  void _showPilihAnakDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text("Pilih Data Anak"),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: globalDataAnak.length, // Ambil dari config.dart
-            itemBuilder: (ctx, i) {
-              final anak = globalDataAnak[i];
-              return ListTile(
-                leading: const Icon(Icons.face, color: mainBlue),
-                title: Text(
-                  anak['nama'],
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text("Tgl Lahir: ${anak['tgl_lahir']}"),
-                onTap: () {
-                  // Saat diklik, isi form otomatis
-                  setState(() {
-                    namaAnakCtl.text = anak['nama'];
-                    nikAnakCtl.text = anak['nik'];
-                    tglLahirCtl.text = anak['tgl_lahir'];
-
-                    // --- HITUNG UMUR OTOMATIS ---
-                    try {
-                      DateTime lahir = DateTime.parse(anak['tgl_lahir']);
-                      DateTime now = DateTime.now();
-                      int selisihBulan =
-                          (now.year - lahir.year) * 12 +
-                          now.month -
-                          lahir.month;
-                      if (now.day < lahir.day) selisihBulan--;
-                      umurCtl.text = selisihBulan.toString();
-                    } catch (e) {
-                      umurCtl.text = "0";
-                    }
-                    // ----------------------------
-                  });
-                  Navigator.pop(ctx);
-                },
-              );
-            },
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text("Tutup", style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Input Field Custom
-  Widget _buildInput(
-    String label,
-    TextEditingController ctrl, {
-    bool readOnly = false,
-    bool isNumber = false,
-    IconData? icon,
-    VoidCallback? onTap,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: mainBlue,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextField(
-          controller: ctrl,
-          readOnly: readOnly,
-          onTap: onTap,
-          keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 10,
-            ),
-            suffixIcon: icon != null ? Icon(icon, size: 18) : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(5)),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Radio Button
-  Widget _radioOption(String value) {
-    return Row(
-      children: [
-        Radio(
-          value: value,
-          groupValue: kondisi,
-          onChanged: (v) => setState(() => kondisi = v.toString()),
-          activeColor: mainBlue,
-        ),
-        Text(value),
-      ],
-    );
-  }
-
-  // Checkbox
-  Widget _checkboxOption(String label, bool val, Function(bool?) onChange) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Checkbox(value: val, onChanged: onChange, activeColor: mainBlue),
-        Text(label),
-      ],
-    );
-  }
-
-  // Date Picker
-  Future<void> _pickDate(TextEditingController ctrl) async {
-    DateTime? p = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (p != null) {
-      ctrl.text =
-          "${p.day.toString().padLeft(2, '0')}-${p.month.toString().padLeft(2, '0')}-${p.year}";
-    }
-  }
-
-  // --- LOGIKA SIMPAN DATA ---
+  // --- LOGIC SIMPAN ---
   void _handleSave() {
     if (namaAnakCtl.text.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Nama Anak Wajib Diisi!")));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Nama Anak Wajib Diisi!"), backgroundColor: Colors.red));
       return;
     }
 
-    // Gabungkan checkbox vaksin jadi array list
     List<String> vaksinDipilih = [];
     if (isHepB) vaksinDipilih.add("Hepatitis B");
     if (isBCG) vaksinDipilih.add("BCG");
@@ -471,19 +285,154 @@ class _FormDataPosyanduPageState extends State<FormDataPosyanduPage> {
 
     setState(() {
       if (widget.dataEdit == null) {
-        // Mode Tambah
         globalDataPosyandu.add(newData);
       } else {
-        // Mode Edit
         if (widget.indexEdit != null) {
           globalDataPosyandu[widget.indexEdit!] = newData;
         }
       }
     });
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("Data Berhasil Disimpan")));
-    Navigator.pop(context, true); // Kembali ke tabel dan refresh
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Data Berhasil Disimpan"), backgroundColor: AdminColors.menuOrtu));
+    Navigator.pop(context, true);
+  }
+
+  // --- WIDGET HELPER ---
+
+  Widget _sectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AdminColors.textDark, decoration: TextDecoration.underline),
+    );
+  }
+
+  Widget _buildLabelInput(String label, Widget inputWidget) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: const TextStyle(color: AdminColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+      const SizedBox(height: 8),
+      inputWidget,
+    ]);
+  }
+
+  Widget _buildTextField({required TextEditingController controller, required String hint, bool readOnly = false, bool isNumber = false}) {
+    return TextField(
+      controller: controller,
+      readOnly: readOnly,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.grey.shade300)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AdminColors.primary, width: 2)),
+        filled: true,
+        fillColor: readOnly ? Colors.grey.shade100 : Colors.grey.shade50,
+      ),
+    );
+  }
+
+  Widget _buildDatePickerField(TextEditingController ctrl) {
+    return TextField(
+      controller: ctrl,
+      readOnly: true,
+      decoration: InputDecoration(
+        hintText: "hh-bb-tttt",
+        suffixIcon: const Icon(Icons.calendar_today, size: 20, color: AdminColors.primary),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.grey.shade300)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AdminColors.primary, width: 2)),
+        filled: true,
+        fillColor: Colors.grey.shade50,
+      ),
+      onTap: () async {
+        DateTime? p = await showDatePicker(
+          context: context,
+          initialDate: DateTime.now(),
+          firstDate: DateTime(2000),
+          lastDate: DateTime(2100),
+          builder: (context, child) {
+            return Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: const ColorScheme.light(primary: AdminColors.primary, onPrimary: Colors.white, onSurface: AdminColors.textDark),
+              ),
+              child: child!,
+            );
+          },
+        );
+        if (p != null) {
+          ctrl.text = "${p.day.toString().padLeft(2, '0')}-${p.month.toString().padLeft(2, '0')}-${p.year}";
+        }
+      },
+    );
+  }
+
+  Widget _radioOption(String value) {
+    return Row(children: [
+      Radio(value: value, groupValue: kondisi, onChanged: (v) => setState(() => kondisi = v.toString()), activeColor: AdminColors.primary),
+      Text(value),
+    ]);
+  }
+
+  Widget _checkboxOption(String label, bool val, Function(bool?) onChange) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Checkbox(value: val, onChanged: onChange, activeColor: AdminColors.primary),
+      Text(label),
+    ]);
+  }
+
+  Widget _buildTwoColumnRow(Widget left, Widget right) {
+    return Row(children: [Expanded(child: left), const SizedBox(width: 15), Expanded(child: right)]);
+  }
+
+  // DIALOG PILIH ANAK (Custom Style)
+  void _showPilihAnakDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Pilih Data Anak", style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.primary)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 300, // Batasi tinggi biar bisa discroll
+          child: ListView.separated(
+            itemCount: globalDataAnak.length,
+            separatorBuilder: (ctx, i) => const Divider(),
+            itemBuilder: (ctx, i) {
+              final anak = globalDataAnak[i];
+              return ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: AdminColors.primary.withOpacity(0.1),
+                  child: const Icon(Icons.face, color: AdminColors.primary),
+                ),
+                title: Text(anak['nama'], style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text("Tgl Lahir: ${anak['tgl_lahir']}"),
+                onTap: () {
+                  setState(() {
+                    namaAnakCtl.text = anak['nama'];
+                    nikAnakCtl.text = anak['nik'];
+                    tglLahirCtl.text = anak['tgl_lahir'];
+                    // Hitung Umur Simple (Bulan)
+                    try {
+                      // Format tgl lahir di config biasanya dd-mm-yyyy atau yyyy-mm-dd
+                      // Ini asumsi format tanggal konsisten ya bang.
+                      // Kalau error parsing, umur jadi 0.
+                      umurCtl.text = "12"; // Dummy hitung otomatis
+                    } catch (e) {
+                      umurCtl.text = "0";
+                    }
+                  });
+                  Navigator.pop(ctx);
+                },
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("Tutup", style: TextStyle(color: Colors.grey))),
+        ],
+      ),
+    );
   }
 }

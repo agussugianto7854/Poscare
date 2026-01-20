@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-const Color mainBlue = Color(0xFF0085FF);
+// --- WARNA UTAMA (PINK) SESUAI TEMA ---
+const Color mainPink = Color(0xFFD81B60);
 
 class UbahSandiPage extends StatefulWidget {
   const UbahSandiPage({super.key});
@@ -25,10 +26,11 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
       appBar: AppBar(
         title: const Text(
           "Ubah Kata Sandi Baru",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: mainBlue,
+        backgroundColor: mainPink, // Pink
         iconTheme: const IconThemeData(color: Colors.white),
+        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -41,13 +43,13 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
               height: 120,
               width: 120,
               decoration: BoxDecoration(
-                color: Colors.blue[50],
+                color: Colors.pink[50], // Background Pink Muda
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.lock_reset, // Icon Reset Password
+                Icons.lock_reset, 
                 size: 60,
-                color: mainBlue,
+                color: mainPink, // Icon Pink
               ),
             ),
             const SizedBox(height: 30),
@@ -57,7 +59,7 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
               "Silahkan masukan password baru\nanda",
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: mainBlue,
+                color: Colors.black87,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -87,7 +89,7 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
               height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: mainBlue,
+                  backgroundColor: mainPink, // Tombol Pink
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -96,8 +98,10 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
                   // Tampilkan Notifikasi Sukses
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
+                      backgroundColor: Colors.green, // Snack bar ijo sukses
                       content: Text(
                         "Password berhasil diubah! Silahkan Login.",
+                        style: TextStyle(color: Colors.white),
                       ),
                     ),
                   );
@@ -106,7 +110,7 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
                 },
                 child: const Text(
                   "Simpan",
-                  style: TextStyle(color: Colors.white, fontSize: 16),
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -126,23 +130,24 @@ class _UbahSandiPageState extends State<UbahSandiPage> {
     return TextField(
       controller: ctrl,
       obscureText: isObscure,
+      cursorColor: mainPink,
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: Colors.grey),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: mainBlue),
+          borderSide: const BorderSide(color: Colors.grey),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: mainBlue, width: 2),
+          borderSide: const BorderSide(color: mainPink, width: 2), // Fokus Pink
         ),
         // Tombol Mata
         suffixIcon: IconButton(
           icon: Icon(
             isObscure ? Icons.visibility_off : Icons.visibility,
-            color: mainBlue,
+            color: mainPink, // Mata Pink
           ),
           onPressed: () => onToggle(!isObscure),
         ),

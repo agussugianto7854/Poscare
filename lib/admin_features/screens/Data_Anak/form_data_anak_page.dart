@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import '../config.dart'; // Import config untuk akses globalDataAnak & Warna
+
+// --- IMPORT WARNA ADMIN & CONFIG ---
+import 'package:poscare/admin_features/core/admin_colors.dart';
+import '../config.dart'; // Akses ke globalDataAnak
 
 class FormDataAnakPage extends StatefulWidget {
   final Map<String, dynamic>? dataEdit; // Data jika mode edit
@@ -30,9 +33,7 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
     // Inisialisasi data (jika edit, ambil data lama. jika baru, kosongkan)
     nikCtl = TextEditingController(text: widget.dataEdit?['nik']);
     namaCtl = TextEditingController(text: widget.dataEdit?['nama']);
-    tempatLahirCtl = TextEditingController(
-      text: widget.dataEdit?['tempat_lahir'],
-    );
+    tempatLahirCtl = TextEditingController(text: widget.dataEdit?['tempat_lahir']);
     tglLahirCtl = TextEditingController(text: widget.dataEdit?['tgl_lahir']);
     anakKeCtl = TextEditingController(text: widget.dataEdit?['anak_ke']);
     ibuCtl = TextEditingController(text: widget.dataEdit?['ibu']);
@@ -55,10 +56,13 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.white, // Canvas putih bersih
+      
+      // --- APP BAR ---
       appBar: AppBar(
-        backgroundColor: mainBlue,
+        backgroundColor: AdminColors.primary, // Navy
         iconTheme: const IconThemeData(color: Colors.white),
+        centerTitle: true,
         title: Text(
           widget.dataEdit == null ? "Tambah Data Anak" : "Edit Data Anak",
           style: const TextStyle(
@@ -66,97 +70,88 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        elevation: 0,
       ),
+
+      // --- BODY FORM ---
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ROW 1
-            _buildTwoColumnRow(
-              _buildLabelInput("NIK Anak", TextField(controller: nikCtl)),
-              _buildLabelInput("Nama Anak", TextField(controller: namaCtl)),
-            ),
-            const SizedBox(height: 15),
-
-            // ROW 2
-            _buildTwoColumnRow(
-              _buildLabelInput(
-                "Tempat Lahir Anak",
-                TextField(controller: tempatLahirCtl),
+            // Header Kecil
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: AdminColors.background,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade200),
               ),
-              _buildLabelInput(
-                "Tanggal Lahir Anak",
-                TextField(
-                  controller: tglLahirCtl,
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    hintText: "hh/bb/tttt",
-                    suffixIcon: Icon(Icons.calendar_today, size: 20),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline, color: AdminColors.primary),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      "Silahkan lengkapi data anak dengan benar.",
+                      style: TextStyle(color: AdminColors.textGrey, fontSize: 13),
+                    ),
                   ),
-                  onTap: () async {
-                    DateTime? pickedDate = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now(),
-                    );
-                    if (pickedDate != null) {
-                      setState(() {
-                        tglLahirCtl.text =
-                            "${pickedDate.day}-${pickedDate.month}-${pickedDate.year}";
-                      });
-                    }
-                  },
-                ),
+                ],
               ),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 25),
 
-            // ROW 3
+            // ROW 1: NIK & NAMA
             _buildTwoColumnRow(
-              _buildLabelInput("Anak Ke", TextField(controller: anakKeCtl)),
+              _buildLabelInput("NIK Anak", _buildTextField(controller: nikCtl, hint: "16 digit NIK", isNumber: true)),
+              _buildLabelInput("Nama Anak", _buildTextField(controller: namaCtl, hint: "Nama Lengkap")),
+            ),
+            const SizedBox(height: 20),
+
+            // ROW 2: TEMPAT & TANGGAL LAHIR
+            _buildTwoColumnRow(
               _buildLabelInput(
-                "Gol Darah Anak",
-                DropdownButtonFormField<String>(
+                "Tempat Lahir",
+                _buildTextField(controller: tempatLahirCtl, hint: "Kota Lahir"),
+              ),
+              _buildLabelInput(
+                "Tanggal Lahir",
+                _buildDatePickerField(), // Custom Date Picker Field
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ROW 3: ANAK KE & GOL DARAH
+            _buildTwoColumnRow(
+              _buildLabelInput("Anak Ke-", _buildTextField(controller: anakKeCtl, hint: "1, 2, dst", isNumber: true)),
+              _buildLabelInput(
+                "Gol. Darah",
+                _buildDropdownField(
                   value: selectedGolDarah,
-                  items: ['A', 'B', 'AB', 'O']
-                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                      .toList(),
+                  items: ['A', 'B', 'AB', 'O'],
                   onChanged: (v) => setState(() => selectedGolDarah = v!),
                 ),
               ),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 20),
 
-            // ROW 4
+            // ROW 4: JK & NAMA IBU
             _buildTwoColumnRow(
               _buildLabelInput(
                 "Jenis Kelamin",
-                DropdownButtonFormField<String>(
+                _buildDropdownField(
                   value: selectedJk,
-                  items: ['Laki-laki', 'Perempuan']
-                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                      .toList(),
+                  items: ['Laki-laki', 'Perempuan'],
                   onChanged: (v) => setState(() => selectedJk = v!),
                 ),
               ),
               _buildLabelInput(
                 "Nama Ibu",
-                TextField(
-                  controller: ibuCtl,
-                  decoration: InputDecoration(
-                    hintText: "Pencarian untuk nama ibu",
-                    suffixIcon: Container(
-                      margin: const EdgeInsets.all(5),
-                      color: mainBlue,
-                      child: const Icon(
-                        Icons.search,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
+                _buildTextField(
+                  controller: ibuCtl, 
+                  hint: "Nama Ibu Kandung",
+                  suffixIcon: Icons.search, // Icon search kecil
                 ),
               ),
             ),
@@ -166,30 +161,39 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
             // TOMBOL AKSI
             Row(
               children: [
+                // TOMBOL SIMPAN (NAVY)
                 Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: mainBlue,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                    ),
-                    onPressed: _handleSave,
-                    child: const Text(
-                      "Simpan",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                  child: SizedBox(
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AdminColors.primary,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        elevation: 2,
+                      ),
+                      onPressed: _handleSave,
+                      child: const Text(
+                        "SIMPAN DATA",
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 15),
+                // TOMBOL BATAL (OUTLINED)
                 Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey[300],
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text(
-                      "Batal",
-                      style: TextStyle(color: Colors.black, fontSize: 16),
+                  child: SizedBox(
+                    height: 50,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: Colors.grey.shade400),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        "BATAL",
+                        style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ),
@@ -201,10 +205,11 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
     );
   }
 
+  // --- LOGIC SIMPAN (TETAP SAMA) ---
   void _handleSave() {
     if (nikCtl.text.isEmpty || namaCtl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Mohon lengkapi data NIK dan Nama")),
+        const SnackBar(content: Text("Mohon lengkapi data NIK dan Nama"), backgroundColor: Colors.red),
       );
       return;
     }
@@ -218,7 +223,7 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
       'tgl_lahir': tglLahirCtl.text,
       'anak_ke': anakKeCtl.text,
       'gol_darah': selectedGolDarah,
-      // Default data pelengkap agar detail tidak null
+      // Default data pelengkap
       'no_kk': widget.dataEdit?['no_kk'] ?? '-',
       'nama_ayah': widget.dataEdit?['nama_ayah'] ?? '-',
       'alamat': widget.dataEdit?['alamat'] ?? 'Alamat Baru',
@@ -235,13 +240,17 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
       }
     }
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("Data Berhasil Disimpan")));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Data Berhasil Disimpan"), backgroundColor: AdminColors.menuOrtu), // Hijau
+    );
     Navigator.pop(context, true); // Kembali dengan sinyal sukses
   }
 
-  // --- HELPER UI ---
+  // ===============================================
+  // WIDGET HELPER (STYLING MODERN)
+  // ===============================================
+
+  // 1. Label Input
   Widget _buildLabelInput(String label, Widget inputWidget) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,19 +258,130 @@ class _FormDataAnakPageState extends State<FormDataAnakPage> {
         Text(
           label,
           style: const TextStyle(
-            color: mainBlue,
+            color: AdminColors.primary,
             fontWeight: FontWeight.bold,
             fontSize: 13,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 8),
         inputWidget,
       ],
     );
   }
 
+  // 2. Text Field Estetik
+  Widget _buildTextField({
+    required TextEditingController controller, 
+    required String hint, 
+    bool isNumber = false,
+    IconData? suffixIcon,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        suffixIcon: suffixIcon != null ? Icon(suffixIcon, color: AdminColors.primary, size: 20) : null,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AdminColors.primary, width: 2),
+        ),
+        filled: true,
+        fillColor: Colors.grey.shade50,
+      ),
+    );
+  }
+
+  // 3. Dropdown Estetik
+  Widget _buildDropdownField({
+    required String value,
+    required List<String> items,
+    required Function(String?) onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 14)))).toList(),
+      onChanged: onChanged,
+      icon: const Icon(Icons.arrow_drop_down, color: AdminColors.primary),
+      decoration: InputDecoration(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AdminColors.primary, width: 2),
+        ),
+        filled: true,
+        fillColor: Colors.grey.shade50,
+      ),
+    );
+  }
+
+  // 4. Date Picker Field
+  Widget _buildDatePickerField() {
+    return TextField(
+      controller: tglLahirCtl,
+      readOnly: true,
+      decoration: InputDecoration(
+        hintText: "hh-bb-tttt",
+        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+        suffixIcon: const Icon(Icons.calendar_today, size: 20, color: AdminColors.primary), // Icon Navy
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AdminColors.primary, width: 2),
+        ),
+        filled: true,
+        fillColor: Colors.grey.shade50,
+      ),
+      onTap: () async {
+        DateTime? pickedDate = await showDatePicker(
+          context: context,
+          initialDate: DateTime.now(),
+          firstDate: DateTime(2000),
+          lastDate: DateTime.now(),
+          builder: (context, child) {
+            // Custom Warna Date Picker biar Navy juga
+            return Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: const ColorScheme.light(
+                  primary: AdminColors.primary, // Header Navy
+                  onPrimary: Colors.white, 
+                  onSurface: AdminColors.textDark, 
+                ),
+              ),
+              child: child!,
+            );
+          },
+        );
+        if (pickedDate != null) {
+          setState(() {
+            tglLahirCtl.text = "${pickedDate.day}-${pickedDate.month}-${pickedDate.year}";
+          });
+        }
+      },
+    );
+  }
+
+  // 5. Layout Helper (2 Kolom)
   Widget _buildTwoColumnRow(Widget left, Widget right) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start, // Biar sejajar atas kalo tinggi beda
       children: [
         Expanded(child: left),
         const SizedBox(width: 15),

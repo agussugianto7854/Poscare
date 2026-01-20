@@ -7,9 +7,8 @@ plugins {
 
 android {
     namespace = "com.example.poscare"
-    compileSdk = 34
+    compileSdk = 36  // <--- GANTI JADI 36
 
-    // TAMBAHKAN BAGIAN INI (PENTING UNTUK FIX ERROR JVM)
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
@@ -20,14 +19,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = "poscare.com"
-        // Ganti flutter.minSdkVersion jadi 23 langsung agar Firebase tidak protes
+        applicationId = "com.example.poscare"
         minSdk = flutter.minSdkVersion 
-        targetSdk = 34
+        targetSdk = 36 
         
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        multiDexEnabled = true
+        multiDexEnabled = true // Ini udah bener, jangan dihapus
     }
 
     buildTypes {

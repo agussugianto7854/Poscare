@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:poscare/admin_features/screens/config.dart';
-import 'form_edukasi_page.dart'; // Import form yang sudah kamu buat
+
+// --- IMPORT WARNA ADMIN & CONFIG ---
+import 'package:poscare/admin_features/core/admin_colors.dart';
+import '../config.dart'; // Akses globalDataEdukasi
+import 'form_edukasi_page.dart'; // Form Edukasi
 
 class HalamanEdukasi extends StatefulWidget {
   const HalamanEdukasi({super.key});
@@ -12,55 +15,49 @@ class HalamanEdukasi extends StatefulWidget {
 class _HalamanEdukasiState extends State<HalamanEdukasi> {
   final TextEditingController _searchCtrl = TextEditingController();
 
-  // Filter Data (Pencarian berdasarkan Judul)
+  // --- LOGIC: FILTER SEARCH ---
   List<Map<String, dynamic>> get _filteredData {
     if (_searchCtrl.text.isEmpty) return globalDataEdukasi;
     return globalDataEdukasi
-        .where(
-          (item) => item['judul']!.toString().toLowerCase().contains(
-            _searchCtrl.text.toLowerCase(),
-          ),
-        )
+        .where((item) => item['judul']!.toString().toLowerCase().contains(
+              _searchCtrl.text.toLowerCase(),
+            ))
         .toList();
   }
 
-  // --- FUNGSI PINDAH KE FORM ---
+  // --- LOGIC: NAVIGASI KE FORM ---
   void _navigateToForm({Map<String, dynamic>? dataEdit, int? indexEdit}) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            FormEdukasiPage(dataEdit: dataEdit, indexEdit: indexEdit),
+        builder: (context) => FormEdukasiPage(dataEdit: dataEdit, indexEdit: indexEdit),
       ),
     );
-
-    // Refresh tabel kalau ada data baru/edit
-    if (result == true) {
-      setState(() {});
-    }
+    if (result == true) setState(() {});
   }
 
-  // --- FUNGSI HAPUS DATA ---
-  void _deleteData(int originalIndex) {
+  // --- LOGIC: HAPUS DATA ---
+  void _deleteData(int index) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text("Hapus Edukasi?"),
-        content: const Text("Yakin ingin menghapus artikel ini?"),
+        title: const Text("Hapus Artikel?", style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text("Yakin ingin menghapus artikel edukasi ini?"),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Batal"),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
               setState(() {
-                globalDataEdukasi.removeAt(originalIndex);
+                globalDataEdukasi.removeAt(index);
               });
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Data berhasil dihapus")),
+                const SnackBar(content: Text("Artikel berhasil dihapus"), backgroundColor: Colors.red),
               );
             },
             child: const Text("Hapus", style: TextStyle(color: Colors.white)),
@@ -70,200 +67,198 @@ class _HalamanEdukasiState extends State<HalamanEdukasi> {
     );
   }
 
+  // ==========================================
+  // UI UTAMA (THEME NAVY PREMIUM)
+  // ==========================================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AdminColors.background,
+
+      // --- APP BAR ---
       appBar: AppBar(
-        title: const Text(
-          "Tabel Edukasi",
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-        backgroundColor: mainBlue,
+        title: const Text("Edukasi Kesehatan", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        centerTitle: true,
+        backgroundColor: AdminColors.primary,
+        elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            // --- HEADER: TOMBOL TAMBAH & SEARCH ---
-            Row(
+
+      body: Column(
+        children: [
+          // 1. HEADER (SEARCH & ADD BUTTON)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AdminColors.primary,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
+              ),
+            ),
+            child: Column(
               children: [
-                ElevatedButton.icon(
-                  onPressed: () => _navigateToForm(), // Panggil fungsi tambah
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: inputCyan,
-                    foregroundColor: Colors.white,
+                // Search Bar
+                TextField(
+                  controller: _searchCtrl,
+                  onChanged: (v) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: "Cari judul artikel...",
+                    hintStyle: TextStyle(color: Colors.grey[400]),
+                    prefixIcon: const Icon(Icons.search, color: AdminColors.primary),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                   ),
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text("Tambah Edukasi +"),
                 ),
-                const Spacer(),
+                const SizedBox(height: 15),
+
+                // Tombol Tambah
                 SizedBox(
-                  width: 250,
-                  height: 40,
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: (v) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: "Cari Judul Edukasi ..",
-                      contentPadding: const EdgeInsets.only(
-                        left: 15,
-                        bottom: 5,
-                      ),
-                      suffixIcon: Container(
-                        decoration: const BoxDecoration(
-                          color: inputCyan,
-                          borderRadius: BorderRadius.horizontal(
-                            right: Radius.circular(5),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.search,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5),
-                        borderSide: BorderSide(color: Colors.grey[300]!),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5),
-                        borderSide: const BorderSide(color: mainBlue),
-                      ),
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _navigateToForm(),
+                    icon: const Icon(Icons.add_circle_outline, color: AdminColors.primary),
+                    label: const Text(
+                      "BUAT ARTIKEL BARU",
+                      style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.primary),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+          ),
 
-            // --- TABEL DATA ---
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width, // Lebar full
-                    child: DataTable(
-                      headingRowColor: MaterialStateProperty.all(Colors.white),
-                      headingTextStyle: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: mainBlue,
-                      ),
-                      dataRowColor: MaterialStateProperty.all(Colors.white),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: mainBlue, width: 2),
-                        ),
-                      ),
-                      columnSpacing: 20,
-                      columns: const [
-                        DataColumn(label: Text("No")),
-                        DataColumn(label: Text("Judul")),
-                        DataColumn(label: Text("Isi")),
-                        DataColumn(label: Text("Foto")),
-                        DataColumn(label: Text("Action")),
+          // 2. LIST ARTIKEL (CARD STYLE)
+          Expanded(
+            child: _filteredData.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.article_outlined, size: 80, color: Colors.grey[300]),
+                        const SizedBox(height: 10),
+                        Text("Belum ada artikel edukasi", style: TextStyle(color: Colors.grey[500])),
                       ],
-                      rows: List.generate(_filteredData.length, (index) {
-                        final item = _filteredData[index];
-                        int originalIndex = globalDataEdukasi.indexOf(item);
-
-                        return DataRow(
-                          cells: [
-                            DataCell(
-                              Text(
-                                "${index + 1}",
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-
-                            // Judul (Kita batasi panjangnya biar rapi)
-                            DataCell(
-                              SizedBox(
-                                width: 150,
-                                child: Text(
-                                  item['judul'],
-                                  style: const TextStyle(color: mainBlue),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-
-                            // Isi (Kita batasi panjangnya)
-                            DataCell(
-                              SizedBox(
-                                width: 200,
-                                child: Text(
-                                  item['isi'],
-                                  style: const TextStyle(color: mainBlue),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ),
-
-                            // Foto (Placeholder Lingkaran)
-                            DataCell(
-                              const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: Colors.grey,
-                                // Nanti bisa diganti Image.network/asset kalau sudah ada foto
-                                child: Icon(
-                                  Icons.image,
-                                  size: 15,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-
-                            // Action Buttons
-                            DataCell(
-                              Row(
-                                children: [
-                                  _actionButton(Icons.edit, inputCyan, () {
-                                    _navigateToForm(
-                                      dataEdit: item,
-                                      indexEdit: originalIndex,
-                                    );
-                                  }),
-                                  const SizedBox(width: 5),
-                                  _actionButton(Icons.delete, Colors.red, () {
-                                    _deleteData(originalIndex);
-                                  }),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      }),
                     ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(20),
+                    itemCount: _filteredData.length,
+                    itemBuilder: (context, index) {
+                      final item = _filteredData[index];
+                      int originalIndex = globalDataEdukasi.indexOf(item);
+
+                      return _buildEdukasiCard(item, originalIndex);
+                    },
                   ),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  // Widget Tombol Kecil (Edit/Hapus)
-  Widget _actionButton(IconData icon, Color color, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Icon(icon, size: 18, color: Colors.white),
+  // --- WIDGET CARD ARTIKEL ---
+  Widget _buildEdukasiCard(Map<String, dynamic> item, int index) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Bagian Atas: Placeholder Gambar / Icon
+          Container(
+            height: 100,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AdminColors.menuEdukasi.withOpacity(0.1), // Teal Transparan
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15),
+                topRight: Radius.circular(15),
+              ),
+            ),
+            child: Center(
+              child: Icon(Icons.image, size: 40, color: AdminColors.menuEdukasi.withOpacity(0.5)),
+            ),
+          ),
+          
+          // Bagian Isi
+          Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['judul'] ?? "Tanpa Judul",
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AdminColors.textDark),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            item['isi'] ?? "-",
+                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Tombol Aksi Vertical
+                    Column(
+                      children: [
+                        InkWell(
+                          onTap: () => _navigateToForm(dataEdit: item, indexEdit: index),
+                          child: const Icon(Icons.edit_note, color: Colors.blue, size: 24),
+                        ),
+                        const SizedBox(height: 15),
+                        InkWell(
+                          onTap: () => _deleteData(index),
+                          child: const Icon(Icons.delete_outline, color: Colors.red, size: 22),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+                const SizedBox(height: 10),
+                // Footer Card
+                Row(
+                  children: [
+                    const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                    const SizedBox(width: 5),
+                    const Text("Diposting oleh Admin", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                  ],
+                )
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/colors.dart';
-import '../../data/user_data.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // 1. Ambil UID User yang lagi login
+    final user = FirebaseAuth.instance.currentUser;
+    final uid = user?.uid;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -15,7 +20,6 @@ class HomeScreen extends StatelessWidget {
         automaticallyImplyLeading: false, // Ilangin tombol back
         title: Row(
           children: [
-            // Pastikan ekstensi file logo lu bener (.jpeg atau .png)
             Image.asset(
               'assets/images/logo_poscare.jpeg', 
               height: 40,
@@ -49,10 +53,12 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. KARTU SELAMAT DATANG (User)
+            
+            // ==========================================================
+            // 🔥 KARTU SELAMAT DATANG (YANG KITA BIKIN DINAMIS) 🔥
+            // ==========================================================
             _buildCard(
-              // PERBAIKAN: Hapus 'const' di Column ini biar bisa baca UserData.nama
-              child: Column( 
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
@@ -60,21 +66,47 @@ class HomeScreen extends StatelessWidget {
                     style: TextStyle(color: Colors.white, fontSize: 14),
                   ),
                   const SizedBox(height: 5),
-                  Text(
-                    "Hai! ${UserData.nama}", // Data user tampil disini
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  
+                  // --- INI BAGIAN SAKTI PEMANGGIL DATA ---
+                  uid == null 
+                    ? const Text("Hai! Tamu", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold))
+                    : StreamBuilder<DocumentSnapshot>(
+                        stream: FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
+                        builder: (context, snapshot) {
+                          // 1. Kalau lagi loading
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const Text("Memuat...", style: TextStyle(color: Colors.white70, fontSize: 20));
+                          }
+                          // 2. Kalau ada error / data gak ketemu
+                          if (!snapshot.hasData || !snapshot.data!.exists) {
+                            return const Text("Hai! User", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold));
+                          }
+
+                          // 3. AMBIL DATA NAMA DARI FIRESTORE
+                          var userData = snapshot.data!.data() as Map<String, dynamic>;
+                          String namaUser = userData['nama'] ?? 'Tanpa Nama';
+
+                          return Text(
+                            "Hai! $namaUser", // <--- NAMA ASLI MUNCUL DISINI
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        },
+                      ),
                 ],
               ),
             ),
             
             const SizedBox(height: 15),
 
-            // 2. KARTU JADWAL POSYANDU (Admin)
+            // ==========================================================
+            // 🛑 KARTU JADWAL & DATA ANAK (MASIH DUMMY / STATIS) 🛑
+            // ==========================================================
+            
+            // 2. KARTU JADWAL POSYANDU
             _buildCard(
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +141,7 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 15),
 
-            // 3. KARTU DATA ANAK (Admin)
+            // 3. KARTU DATA ANAK
             Container(
               height: 150,
               decoration: BoxDecoration(

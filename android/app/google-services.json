@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "327065028616",
-    "project_id": "poscare-92d0f",
-    "storage_bucket": "poscare-92d0f.firebasestorage.app"
+    "project_number": "1053677520582",
+    "project_id": "poscare-49b2d",
+    "storage_bucket": "poscare-49b2d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:327065028616:android:79b8d130a6a36ae01029bd",
+        "mobilesdk_app_id": "1:1053677520582:android:36be00b753c461743839c7",
         "android_client_info": {
-          "package_name": "poscare.com"
+          "package_name": "com.example.poscare"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDVRczCi_V_gsmORxO2PJdsjS_MNrThs6w"
+          "current_key": "AIzaSyB5DmtzdSmFVN8L91Z77IXjCno2wdc8Eyc"
         }
       ],
       "services": {
